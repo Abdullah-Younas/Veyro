@@ -1,11 +1,7 @@
-# Job eligibility extension (working name: RoamCheck)
+# VEYRO - Job eligibility extension
 
 Chrome MV3 extension: React (JSX, no TypeScript) + Vite + CRXJS + Tailwind + Vitest.
 All analysis runs locally. No backend, no paid APIs.
-
-The product name is a placeholder. Change it in `src/shared/brand.js`; the manifest,
-popup and storage prefix follow. (Changing `storagePrefix` orphans saved data, so
-set it once before real users exist.)
 
 ## Commands
 
