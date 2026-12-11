@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Veyro",
+  "short_name": "Veyro",
+  "version": "0.3.0",
+  "description": "Evaluate job location, work authorization, employment type and listing quality locally.",
+  "action": {
+    "default_title": "Veyro",
+    "default_popup": "src/popup.html"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "options_page": "src/options.html"
+}
