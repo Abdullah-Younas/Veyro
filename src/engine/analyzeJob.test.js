@@ -27,15 +27,21 @@ describe('employment classification', () => {
     expect(report.employment.geographicScope).toBe('worldwide');
     expect(report.eligibility.status).toBe('eligible');
   });
+  it('does not require visa sponsorship merely because a remote listing is silent about it', () => {
+    const report = analyzeJob('Worldwide remote role.', { ...profilePK, requiresVisaSponsorship: true });
+    expect(report.eligibility.status).toBe('eligible');
+    expect(report.eligibility.uncertainties.some((item) => item.code === 'sponsorship_unclear')).toBe(false);
+  });
+
   it('does not infer worldwide eligibility from a generic remote label', () => {
     const report = analyzeJob('Remote software engineer.');
     expect(report.employment.arrangement).toBe('remote');
     expect(report.eligibility.status).toBe('uncertain');
   });
-  it('recognizes a generic standalone remote label without assuming worldwide eligibility', () => {
-    const report = analyzeJob('Remote software engineer.');
+  it('treats an unrestricted remote role as applicable from the configured residence', () => {
+    const report = analyzeJob('Remote software engineer.', profilePK);
     expect(report.employment.arrangement).toBe('remote');
-    expect(report.eligibility.status).toBe('uncertain');
+    expect(report.eligibility.status).toBe('eligible');
   });
   it('does not classify an explicitly non-remote role as remote', () => {
     const report = analyzeJob('This is not a remote role. Office-based in London.');
@@ -62,6 +68,11 @@ describe('employment classification', () => {
   it('recognizes country-specific eligibility when the candidate country is included', () => {
     const report = analyzeJob('Remote role. Applicants in Pakistan and India are eligible.', profilePK);
     expect(report.eligibility.status).toBe('eligible');
+  });
+  it('treats Greenhouse remote location chips as permitted candidate locations', () => {
+    const report = analyzeJob('Senior Engineer. Remote applicants may be based in Pakistan, United States, India.', { ...profilePK, requiresVisaSponsorship: true });
+    expect(report.eligibility.status).toBe('eligible');
+    expect(report.eligibility.uncertainties).toHaveLength(0);
   });
   it('supports hybrid and on-site as distinct arrangements', () => {
     expect(analyzeJob('Hybrid role, three days per week in office.').employment.arrangement).toBe('hybrid');
@@ -183,7 +194,7 @@ describe('evidence and uncertainty', () => {
   });
   it('checks work authorization against the required jurisdiction, not residence', () => {
     const report = analyzeJob('Remote role. Must already have the right to work in the United States.', { countryOfResidence: 'PK', workAuthorizationCountries: ['US'] });
-    expect(report.eligibility.status).toBe('uncertain');
+    expect(report.eligibility.status).toBe('eligible');
     expect(report.requirements.requiredWorkAuthorizationCountries[0].code).toBe('US');
     expect(report.eligibility.blockers.some((item) => item.code === 'existing_authorization_missing')).toBe(false);
   });
@@ -195,5 +206,33 @@ describe('evidence and uncertainty', () => {
     const report = analyzeJob('Remote role. Applicants in Pakistan only. Existing work authorization required.', { countryOfResidence: 'PK', workAuthorizationCountries: [] });
     expect(report.eligibility.status).toBe('restricted');
     expect(report.eligibility.blockers.some((item) => item.code === 'existing_authorization_missing')).toBe(true);
+  });
+});
+
+describe('export-control and location evidence', () => {
+  it('restricts a Pakistan-based profile when the role is explicitly based in the US or Canada', () => {
+    const report = analyzeJob('This is a full-time, remote position based in the United States or Canada.', profilePK);
+    expect(report.eligibility.status).toBe('restricted');
+    expect(report.eligibility.blockers.some((item) => item.code === 'country_not_eligible')).toBe(true);
+  });
+
+  it('does not treat an export-control mention alone as proof of ineligibility', () => {
+    const report = analyzeJob('Worldwide remote role. Access to export-controlled information may be required.', profilePK);
+    expect(report.requirements.exportControl).toBe('review_required');
+    expect(report.eligibility.status).toBe('uncertain');
+    expect(report.eligibility.blockers.some((item) => item.code === 'country_not_eligible')).toBe(false);
+    expect(report.evidence.some((item) => item.category === 'export_control')).toBe(true);
+  });
+
+  it('detects office attendance phrased as working from that office three days per week', () => {
+    const report = analyzeJob('Hybrid role. If located near an office, you are expected to work from that office 3 days per week.', profilePK);
+    expect(report.employment.officeAttendance).toContain('work from that office 3 days per week');
+    expect(report.evidence.some((item) => item.category === 'office_attendance')).toBe(true);
+  });
+
+  it('keeps mandatory timezone requirements visible as unresolved until overlap is checked', () => {
+    const report = analyzeJob('Worldwide remote role. Must overlap with US working hours.', profilePK);
+    expect(report.eligibility.status).toBe('uncertain');
+    expect(report.eligibility.uncertainties.some((item) => item.code === 'timezone_overlap_needs_review')).toBe(true);
   });
 });

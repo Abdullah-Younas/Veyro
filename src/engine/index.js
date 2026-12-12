@@ -7,3 +7,5 @@ export { analyzeAuthorization } from './rules/authorization.js';
 export { analyzeTimezone, evaluateTimezoneCompatibility } from './rules/timezone.js';
 export { analyzeStaffingSignals } from './rules/staffing.js';
 export { analyzeListingAge } from './rules/listingQuality.js';
+
+export { analyzeExportControl } from './rules/exportControl.js';

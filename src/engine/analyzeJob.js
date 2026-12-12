@@ -9,6 +9,7 @@ import { analyzeTimezone, evaluateTimezoneCompatibility } from './rules/timezone
 import { analyzeStaffingSignals } from './rules/staffing.js';
 import { analyzeListingAge, createListingFingerprint, detectDuplicate } from './rules/listingQuality.js';
 import { analyzeWorkplace } from './rules/workplace.js';
+import { analyzeExportControl } from './rules/exportControl.js';
 
 const REGION_COUNTRIES = {
   EU: new Set(['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE']),
@@ -34,7 +35,7 @@ function restrictionIncludesCandidate(restriction, residence) {
   return members ? members.has(residence) : null;
 }
 
-function buildEligibility({ profile, employment, geography, visa, authorization, timezone, workplace }) {
+function buildEligibility({ profile, employment, geography, visa, authorization, timezone, workplace, exportControl }) {
   const blockers = [];
   const uncertainties = [];
   const supporting = [];
@@ -49,6 +50,10 @@ function buildEligibility({ profile, employment, geography, visa, authorization,
     if (groupMatches.some((matches) => matches.every((match) => match === false))) blockers.push({ code: 'country_not_eligible', explanation: `The listing's stated geographic scope does not include ${profile.countryOfResidence || 'your country of residence'}.` });
     else if (groupMatches.every((matches) => matches.some((match) => match === true))) supporting.push({ code: 'country_in_scope', explanation: 'Your country of residence matches the explicitly stated geographic scope.' });
     else uncertainties.push({ code: 'geographic_scope_unresolved', explanation: 'The listing names a geographic scope, but it could not be matched confidently to your profile.' });
+  } else if (['remote', 'fully_remote'].includes(employment.arrangement) && residence) {
+    supporting.push({ code: 'remote_no_location_restriction', explanation: 'The role is remote and the listing does not state a country, state or city restriction. No location conflict with your residence was found.' });
+  } else if (['remote', 'fully_remote'].includes(employment.arrangement)) {
+    uncertainties.push({ code: 'residence_missing', explanation: 'Your country of residence is not set, so Veyro cannot compare this remote role against your location.' });
   } else if (!(workplace.locations.length && residence)) {
     uncertainties.push({ code: 'geography_not_stated', explanation: 'The listing does not explicitly establish which countries may apply.' });
   }
@@ -67,8 +72,14 @@ function buildEligibility({ profile, employment, geography, visa, authorization,
       uncertainties.push({ code: 'authorization_scope_unclear', explanation: 'The listing requires existing work authorization, but does not identify the relevant jurisdiction clearly enough to compare with your profile.' });
     }
   }
-  if (profile.requiresVisaSponsorship && visa.status === 'unavailable') blockers.push({ code: 'sponsorship_unavailable', explanation: 'You require visa sponsorship, but the listing explicitly says it is unavailable.' });
-  if (profile.requiresVisaSponsorship && visa.status === 'not_stated') uncertainties.push({ code: 'sponsorship_not_stated', explanation: 'You require visa sponsorship, but the listing does not say whether it is available.' });
+  const remoteAllowedFromResidence = ['remote', 'fully_remote'].includes(employment.arrangement)
+    && geography.restrictions.length > 0
+    && geography.restrictions.some((restriction) => restrictionIncludesCandidate(restriction, residence) === true);
+  if (profile.requiresVisaSponsorship && visa.status === 'unavailable' && !remoteAllowedFromResidence) blockers.push({ code: 'sponsorship_unavailable', explanation: 'You require visa sponsorship, but the listing explicitly says it is unavailable for this hiring location.' });
+  // Do not demand visa sponsorship merely because the listing is silent. A remote role
+  // performed from the candidate's country does not inherently require an employment visa.
+  // Only an explicit sponsorship refusal is a blocker; explicit authorization requirements
+  // are evaluated separately above.
 
   if (employment.arrangement === 'onsite' || employment.arrangement === 'hybrid') {
     if (workplace.relocation === 'required' && profile.willingToRelocate === false) blockers.push({ code: 'relocation_unwilling', explanation: 'The listing indicates relocation is required, but your profile says you are not willing to relocate.' });
@@ -87,13 +98,26 @@ function buildEligibility({ profile, employment, geography, visa, authorization,
     }
   }
 
-  if (timezone.status === 'mandatory' && profile.timezone && /\b(UTC|GMT)\s*[+-]\s*\d{1,2}\b/i.test(timezone.evidence.map((e) => e.text).join(' '))) {
-    uncertainties.push({ code: 'timezone_offset_needs_comparison', explanation: 'A mandatory timezone or UTC offset was detected; exact overlap should be checked against your timezone.' });
+  if (['mandatory', 'conflicting'].includes(timezone.status)) {
+    uncertainties.push({ code: 'timezone_overlap_needs_review', explanation: profile.timezone
+      ? `The listing contains a mandatory or conflicting timezone requirement. Compare its working-hour overlap with your ${profile.timezone} timezone.`
+      : 'The listing contains a mandatory or conflicting timezone requirement, but your timezone is not set in your profile.' });
+  }
+
+  if (exportControl && exportControl.status !== 'not_stated') {
+    uncertainties.push({ code: 'export_control_review', explanation: exportControl.status === 'restricted'
+      ? 'The listing states an explicit export-control or U.S.-person eligibility condition. Veyro cannot determine your legal status from residence or work authorization alone; review the employer’s requirements.'
+      : 'The listing mentions export-controlled information or licensing. This does not by itself prove ineligibility, so the employer’s access requirements need human review.' });
   }
 
   let status = 'uncertain';
   if (blockers.length) status = 'restricted';
-  else if ((geography.scope === 'worldwide' && supporting.some((item) => item.code === 'worldwide_scope')) || (geography.restrictions.length && supporting.some((item) => item.code === 'country_in_scope') && !uncertainties.some((item) => item.code === 'geographic_scope_unresolved')) || (workplace.locations.length && supporting.some((item) => ['relocation_willing', 'workplace_location_matches_residence'].includes(item.code)) && !uncertainties.some((item) => item.code === 'workplace_relocation_preference_missing'))) status = 'eligible';
+  else if (uncertainties.length === 0 && (
+    (geography.scope === 'worldwide' && supporting.some((item) => item.code === 'worldwide_scope')) ||
+    (['remote', 'fully_remote'].includes(employment.arrangement) && supporting.some((item) => item.code === 'remote_no_location_restriction')) ||
+    (geography.restrictions.length > 0 && supporting.some((item) => item.code === 'country_in_scope')) ||
+    (workplace.locations.length > 0 && supporting.some((item) => ['relocation_willing', 'workplace_location_matches_residence'].includes(item.code)) )
+  )) status = 'eligible';
   return { status, blockers, supporting, uncertainties };
 }
 
@@ -112,15 +136,16 @@ export function analyzeJob(input = {}, profile = {}, options = {}) {
   const staffing = analyzeStaffingSignals(description);
   const age = analyzeListingAge(description, { now: options.now, staleAfterDays: options.staleAfterDays });
   const workplace = analyzeWorkplace(description);
+  const exportControl = analyzeExportControl(description);
   const timezoneCompatibility = evaluateTimezoneCompatibility(timezone, profile.timezone, options.now ? new Date(options.now) : new Date());
   const fingerprint = createListingFingerprint({ title: listing.title, company: listing.company, location: listing.location, description });
   const duplicate = detectDuplicate(fingerprint, options.knownFingerprints ?? []);
 
   const allEvidence = finalizeEvidence([
     ...employment.evidence, ...geography.evidence, ...visa.evidence, ...authorization.evidence,
-    ...timezone.evidence, ...staffing.evidence, ...age.evidence, ...workplace.evidence
+    ...timezone.evidence, ...staffing.evidence, ...age.evidence, ...workplace.evidence, ...exportControl.evidence
   ]);
-  const eligibility = buildEligibility({ profile, employment, geography, visa, authorization, timezone, workplace });
+  const eligibility = buildEligibility({ profile, employment, geography, visa, authorization, timezone, workplace, exportControl });
   const qualitySignals = [];
   if (staffing.detected) qualitySignals.push({ type: 'staffing_agency_signal', severity: 'info', explanation: 'The listing contains language associated with third-party recruiting.' });
   if (age.status === 'possibly_stale') qualitySignals.push({ type: 'possibly_stale', severity: 'warning', explanation: 'The listing may be old; confirm that it is still open.' });
@@ -139,7 +164,7 @@ export function analyzeJob(input = {}, profile = {}, options = {}) {
       workplaceLocations: workplace.locations.map(({ index, ...location }) => location),
       officeAttendance: workplace.officeAttendance
     },
-    requirements: { visaSponsorship: visa.status, workAuthorization: authorization.status, requiredWorkAuthorizationCountries: authorization.requiredCountries, timezone: timezone.status, timezoneCompatibility },
+    requirements: { visaSponsorship: visa.status, workAuthorization: authorization.status, requiredWorkAuthorizationCountries: authorization.requiredCountries, timezone: timezone.status, timezoneCompatibility, exportControl: exportControl.status },
     restrictions: [...eligibility.blockers, ...geography.restrictions.map((item) => ({ code: 'geographic_scope', ...item }))],
     evidence: allEvidence,
     quality: { staffing, age, duplicate, signals: qualitySignals },

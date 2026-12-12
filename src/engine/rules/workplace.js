@@ -4,7 +4,7 @@ import { findCountryMentions, findRegionMentions } from '../countries.js';
 
 const RELOCATION = /\b(relocation (?:is )?(?:required|necessary)|must relocate|willingness to relocate|relocation assistance (?:is )?available|we require relocation)\b/gi;
 const DAY_COUNT = '(?:\\d+|one|two|three|four|five|six|seven)';
-const OFFICE_ATTENDANCE = new RegExp(`\\b(${DAY_COUNT}\\s+days?\\s+(?:per|a)\\s+week\\s+(?:in|at)\\s+(?:the )?office|in (?:the )?office\\s+${DAY_COUNT}\\s+days?|office attendance required|must attend the office)\\b`, 'gi');
+const OFFICE_ATTENDANCE = new RegExp(`\\b(${DAY_COUNT}\\s+days?\\s+(?:per|a)\\s+week\\s+(?:in|at)\\s+(?:the )?office|(?:work from|attend|in) (?:that |the )?office\\s+${DAY_COUNT}\\s+days?\\s+(?:per|a)\\s+week|in (?:the )?office\\s+${DAY_COUNT}\\s+days?|office attendance required|must attend the office)\\b`, 'gi');
 
 export function analyzeWorkplace(text) {
   const source = normalizeText(text);

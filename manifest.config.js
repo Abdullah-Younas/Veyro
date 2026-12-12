@@ -7,25 +7,19 @@ export default defineManifest({
   name: BRAND.name,
   version: pkg.version,
   description: BRAND.tagline,
-  action: {
-    default_popup: 'src/popup/index.html',
-    default_title: BRAND.name,
-    default_icon: {
-      16: 'icons/icon-16.png',
-      48: 'icons/icon-48.png',
-      128: 'icons/icon-128.png',
-    },
-  },
-  icons: {
-    16: 'icons/icon-16.png',
-    48: 'icons/icon-48.png',
-    128: 'icons/icon-128.png',
-  },
-  background: {
-    service_worker: 'src/background/service-worker.js',
-    type: 'module',
-  },
-  // Minimal permissions. No host permissions or content scripts yet:
-  // site integrations arrive in Milestone 5 and only for permitted sites.
-  permissions: ['storage'],
+  action: { default_popup: 'src/popup.html', default_title: BRAND.name },
+  background: { service_worker: 'src/background.js', type: 'module' },
+  options_page: 'src/options.html',
+  permissions: ['storage', 'activeTab'],
+  host_permissions: ['https://boards-api.greenhouse.io/*'],
+  content_scripts: [{
+    matches: [
+      'https://boards.greenhouse.io/*',
+      'https://job-boards.greenhouse.io/*',
+      'https://job-boards.eu.greenhouse.io/*',
+      'https://my.greenhouse.io/jobs/search*'
+    ],
+    js: ['src/content/index.js'],
+    run_at: 'document_idle'
+  }]
 });
