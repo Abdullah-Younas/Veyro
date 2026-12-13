@@ -61,3 +61,79 @@ body{background:radial-gradient(ellipse at 82% 0%,rgba(0,79,70,.24),transparent 
 .inline-note,.empty-symbol{background:rgba(235,211,162,.08);color:var(--v-buff)}
 .button-danger-outline{border-color:var(--v-danger);background:rgba(189,81,71,.1);color:#e5a49a}
 .button-danger-outline:hover{background:rgba(189,81,71,.18)}
+
+/* Veyro 1.0.0 visual correction: Ivory Buff + Dusky Green, with red only for restrictions. */
+:root{
+  color-scheme:light;
+  --v-bg:#EBD3A2;
+  --v-shell:#EBD3A2;
+  --v-panel:#F1DDB5;
+  --v-panel-deep:#E5C995;
+  --v-line:rgba(0,79,70,.28);
+  --v-muted:rgba(0,79,70,.68);
+  --v-ink:#004F46;
+  --v-buff:#EBD3A2;
+  --v-green:#004F46;
+  --v-danger:#BD5147;
+}
+html,body{background:#EBD3A2;color:#004F46}
+body{background:#EBD3A2}
+.veyro-shell{background:#EBD3A2;color:#004F46;border-color:rgba(0,79,70,.28);box-shadow:0 12px 36px rgba(0,79,70,.12)}
+.veyro-shell *{color:inherit}
+.app-header,.main-nav{background:#EBD3A2;border-color:rgba(0,79,70,.25)}
+.app-header{backdrop-filter:none}
+.main-nav{backdrop-filter:none}
+.brand-mark{background:#004F46;color:#EBD3A2}
+.brand-lockup small,.local-indicator,.privacy-chip,.profile-ready,.optional-label,.subtle-count,.field-hint,.muted,.section-detail,.analyzer-footer>span,.trust-row p,.steps span,.app-footer,.scan-description,.scan-state,.scan-metrics span,.empty-copy,.history-copy span,.toggle-copy small,.sticky-save>span,.disclaimer,.confidence,.source-sentence,.evidence-item>p,.fact-row span{color:rgba(0,79,70,.7)}
+.local-indicator i,.privacy-chip span,.scan-state.scan-on i{background:#004F46;box-shadow:0 0 0 3px rgba(0,79,70,.12)}
+.header-menu,.icon-button{border-color:rgba(0,79,70,.3);background:rgba(0,79,70,.06);color:#004F46}
+.nav-item{color:rgba(0,79,70,.65)}
+.nav-item.nav-active,.eyebrow,.evidence-category,.app-footer b,.text-button,.back-link{color:#004F46}
+.nav-item.nav-active:after{background:#004F46}
+.nav-item i{background:rgba(0,79,70,.12);color:#004F46}
+.panel,.profile-strip,.metric,.empty-state,.evidence-item{background:rgba(0,79,70,.045);border-color:rgba(0,79,70,.25);box-shadow:none}
+.panel{border-radius:8px}
+.profile-avatar,.history-mark,.company-monogram,.empty-symbol,.inline-note{background:rgba(0,79,70,.1);color:#004F46}
+.profile-strip-copy span,.profile-ready,.field-label,.panel-heading h3,.section-title h2,.welcome-block h1,.result-hero-copy h2,.empty-state h3,.finding-heading h3,.toggle-copy strong,.history-copy strong,.company-row strong{color:#004F46}
+.welcome-block h1 em{color:#004F46;font-style:italic}
+.eyebrow{color:#004F46}
+.field input,.field textarea,.field select,.country-search{background:rgba(0,79,70,.055);border-color:rgba(0,79,70,.3);color:#004F46}
+.field input::placeholder,.field textarea::placeholder,.country-search::placeholder{color:rgba(0,79,70,.48)}
+.field input:focus,.field textarea:focus,.field select:focus,.country-search:focus{border-color:#004F46;box-shadow:0 0 0 2px rgba(0,79,70,.1)}
+.field select option{background:#EBD3A2;color:#004F46}
+.button-primary{background:#004F46;border-color:#004F46;color:#EBD3A2}
+.button-primary:hover{background:#004F46;border-color:#004F46;filter:brightness(1.08)}
+.button-secondary{background:rgba(0,79,70,.08);border-color:#004F46;color:#004F46}
+.button-secondary:hover{background:rgba(0,79,70,.14)}
+.button-danger-outline{border-color:#BD5147;background:rgba(189,81,71,.08);color:#BD5147}
+.button-danger-outline:hover{background:rgba(189,81,71,.14)}
+.status-eligible{background:#004F46;color:#EBD3A2}
+.status-eligible *{color:#EBD3A2}
+.status-restricted{background:rgba(189,81,71,.13);color:#BD5147}
+.status-restricted *{color:#BD5147}
+.status-uncertain{background:rgba(0,79,70,.08);color:#004F46}
+.tone-green,.tone-amber,.legend-green,.legend-amber,.scan-state.scan-on,.scan-metrics>div:nth-child(1) strong,.scan-metrics>div:nth-child(3) strong{color:#004F46}
+.tone-red,.legend-red,.scan-metrics>div:nth-child(2) strong{color:#BD5147}
+.finding-positive{background:rgba(0,79,70,.08);border-color:rgba(0,79,70,.35)}
+.finding-warning{background:rgba(0,79,70,.045);border-color:rgba(0,79,70,.24)}
+.finding-danger{background:rgba(189,81,71,.09);border-color:rgba(189,81,71,.45)}
+.finding-icon,.finding-warning .finding-icon,.finding-positive .finding-icon{background:rgba(0,79,70,.1);color:#004F46}
+.finding-danger .finding-icon{background:rgba(189,81,71,.12);color:#BD5147}
+.result-hero,.scan-panel{background:rgba(0,79,70,.055);border-color:rgba(0,79,70,.28)}
+.result-orbit{border-color:rgba(0,79,70,.45);color:#004F46}
+.evidence-item blockquote{background:rgba(0,79,70,.06);border-left-color:#004F46;color:#004F46}
+.evidence-item summary,.evidence-category{color:#004F46}
+.check-chip span{border-color:rgba(0,79,70,.3);color:rgba(0,79,70,.78)}
+.check-chip input:checked+span{background:#004F46;border-color:#004F46;color:#EBD3A2}
+.toggle-track{background:rgba(0,79,70,.22)}
+.toggle-track:after{background:#EBD3A2}
+.toggle-row>input:checked+.toggle-track{background:#004F46}
+.sticky-save{background:#EBD3A2}
+.fact-row,.history-item,.company-row,.toggle-row{border-color:rgba(0,79,70,.18)}
+.scan-metrics>div{background:rgba(0,79,70,.045);border-color:rgba(0,79,70,.2)}
+.scan-legend{color:#004F46}
+.quality-dot{background:#004F46}
+.steps b{color:#004F46}
+.result-hero-copy>p:last-child{color:rgba(0,79,70,.72)}
+.form-error{color:#BD5147}
+@media(prefers-reduced-motion:no-preference){.button-primary,.button-secondary,.button-danger-outline,.nav-item{transition:background-color .15s ease,border-color .15s ease,color .15s ease}}

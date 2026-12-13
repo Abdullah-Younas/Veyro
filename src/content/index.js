@@ -100,12 +100,12 @@ import { createStorageRepository, DEFAULT_PROFILE, STORAGE_KEYS } from '../stora
     const style = document.createElement('style');
     style.textContent = `
       :host{all:initial}.veil{position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:var(--tint)}
-      .veil.restricted{--tint:rgba(189,81,71,.12)}.veil.eligible{--tint:rgba(0,79,70,.09)}.veil.uncertain{--tint:rgba(235,211,162,.075)}
-      .tag{position:absolute;top:7px;right:7px;display:flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:99px;padding:6px 9px;background:#17221cf5;color:var(--ink);font:650 11px/1.2 "Bricolage Grotesque","Manrope",system-ui,sans-serif;letter-spacing:.015em;box-shadow:0 2px 12px #0005;pointer-events:auto}
-      .tag.restricted{--border:#bd5147;--ink:#f0b8ae}.tag.eligible{--border:#004f46;--ink:#ebd3a2}.tag.uncertain{--border:#ebd3a2;--ink:#ebd3a2}
+      .veil.restricted{--tint:rgba(189,81,71,.12)}.veil.eligible{--tint:rgba(0,79,70,.07)}.veil.uncertain{--tint:rgba(0,79,70,.025)}
+      .tag{position:absolute;top:7px;right:7px;display:flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:99px;padding:6px 9px;background:#ebd3a2;color:#004f46;font:650 11px/1.2 "Bricolage Grotesque","Manrope",system-ui,sans-serif;letter-spacing:.015em;box-shadow:0 2px 12px #0005;pointer-events:auto}
+      .tag.restricted{--border:#bd5147;color:#bd5147}.tag.eligible{--border:#004f46;color:#004f46}.tag.uncertain{--border:#004f46;color:#004f46}
       .dot{width:7px;height:7px;border-radius:50%;background:currentColor}button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0}
-      .details{display:none;position:absolute;top:38px;right:7px;width:min(330px,calc(100% - 14px));max-height:280px;overflow:auto;box-sizing:border-box;border:1px solid #514b3c;border-radius:10px;padding:12px;background:#17221c;color:#eee9dc;box-shadow:0 12px 34px #000b;font:12px/1.55 "Bricolage Grotesque","Manrope",system-ui,sans-serif;pointer-events:auto}
-      .details.open{display:block}.details strong{display:block;margin-bottom:7px;color:#ebd3a2}.details p{margin:7px 0;color:#d1cabe}.quote{margin-top:7px;padding:7px;border-left:2px solid #bd5147;background:#28201e;color:#eee9dc;overflow-wrap:anywhere}.uncertain .quote{border-color:#ebd3a2;background:#24231d;color:#eee9dc}.close{margin-top:9px;color:#ebd3a2}
+      .details{display:none;position:absolute;top:38px;right:7px;width:min(330px,calc(100% - 14px));max-height:280px;overflow:auto;box-sizing:border-box;border:1px solid #004f46;border-radius:10px;padding:12px;background:#ebd3a2;color:#004f46;box-shadow:0 8px 24px rgba(0,79,70,.18);font:12px/1.55 "Bricolage Grotesque","Manrope",system-ui,sans-serif;pointer-events:auto}
+      .details.open{display:block}.details strong{display:block;margin-bottom:7px;color:#004f46}.details p{margin:7px 0;color:rgba(0,79,70,.82)}.quote{margin-top:7px;padding:7px;border-left:2px solid #004f46;background:rgba(0,79,70,.07);color:#004f46;overflow-wrap:anywhere}.uncertain .quote{border-color:#004f46;background:rgba(0,79,70,.05);color:#004f46}.close{margin-top:9px;color:#004f46}
     `;
     const veil = document.createElement('div'); veil.className = `veil ${status}`;
     const tag = document.createElement('div'); tag.className = `tag ${status}`;
@@ -194,13 +194,13 @@ function searchOverlay(card, report, listing, blacklisted) {
   style.textContent = `
     :host{all:initial}.tint{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
     .restricted{background:rgba(189,81,71,.14);box-shadow:inset 0 0 0 2px #bd5147, inset 0 0 34px rgba(189,81,71,.10)}
-    .uncertain{background:rgba(235,211,162,.07);box-shadow:inset 0 0 0 1px #ebd3a2}
+    .uncertain{background:rgba(0,79,70,.025);box-shadow:inset 0 0 0 1px #004f46}
     .eligible{background:rgba(0,79,70,.065);box-shadow:inset 0 0 0 1px #004f46}
-    .trigger{position:absolute;right:9px;bottom:9px;display:flex;align-items:center;gap:8px;pointer-events:auto;border:1px solid #5a554a;border-radius:7px;padding:6px 9px;background:#17221c;color:#eee9dc;font:700 10px/1.2 "Bricolage Grotesque","Manrope",system-ui,sans-serif;letter-spacing:.035em;box-shadow:0 2px 8px #0005;cursor:pointer}
-    .trigger.restricted{border-color:#bd5147;color:#f0b8ae}.trigger.uncertain{border-color:#ebd3a2;color:#ebd3a2}.trigger.eligible{border-color:#004f46;color:#ebd3a2}
-    .panel{display:none;position:fixed;z-index:2147483647;width:276px;max-width:calc(100vw - 20px);box-sizing:border-box;border:1px solid #514b3c;border-radius:9px;padding:10px 12px;background:#17221c;color:#eee9dc;box-shadow:0 12px 34px #000b;font:12px/1.5 "Bricolage Grotesque","Manrope",system-ui,sans-serif;pointer-events:auto;overflow-wrap:anywhere}
-    .panel.open{display:block}.heading{margin:0 0 6px;color:#ebd3a2;font-weight:750;font-size:12px}
-    .reasons{margin:0;padding-left:16px;color:#eee9dc}.reasons li{margin:4px 0}.reasons li:last-child{margin-bottom:0}.empty{margin:0;color:#eee9dc}
+    .trigger{position:absolute;right:9px;bottom:9px;display:flex;align-items:center;gap:8px;pointer-events:auto;border:1px solid #5a554a;border-radius:7px;padding:6px 9px;background:#ebd3a2;color:#004f46;font:700 10px/1.2 "Bricolage Grotesque","Manrope",system-ui,sans-serif;letter-spacing:.035em;box-shadow:0 2px 8px #0005;cursor:pointer}
+    .trigger.restricted{border-color:#bd5147;color:#bd5147}.trigger.uncertain{border-color:#004f46;color:#004f46}.trigger.eligible{border-color:#004f46;color:#004f46}
+    .panel{display:none;position:fixed;z-index:2147483647;width:276px;max-width:calc(100vw - 20px);box-sizing:border-box;border:1px solid #004f46;border-radius:9px;padding:10px 12px;background:#ebd3a2;color:#004f46;box-shadow:0 8px 24px rgba(0,79,70,.18);font:12px/1.5 "Bricolage Grotesque","Manrope",system-ui,sans-serif;pointer-events:auto;overflow-wrap:anywhere}
+    .panel.open{display:block}.heading{margin:0 0 6px;color:#004f46;font-weight:750;font-size:12px}
+    .reasons{margin:0;padding-left:16px;color:#004f46}.reasons li{margin:4px 0}.reasons li:last-child{margin-bottom:0}.empty{margin:0;color:#004f46}
   `;
 
   const tint = document.createElement('div');

@@ -29,7 +29,7 @@ function Dashboard({ tab, summary, profile, profileConfigured, onProfile }) {
     <div className="profile-strip"><div className="profile-avatar">{COUNTRIES.find((country) => country.name === profile.countryOfResidence)?.code || '—'}</div><div className="profile-strip-copy"><strong>{profile.countryOfResidence || 'Country not set'}</strong><span>{profile.timezone || 'Timezone not set'} · {profile.requiresVisaSponsorship ? 'Sponsorship needed' : 'No sponsorship requirement'}</span></div><button className="text-button" onClick={onProfile}>Edit profile</button></div>
     <section className="panel"><div className="panel-heading"><div><p className="eyebrow">LATEST AUTOMATIC SCAN</p><h3>{counts.scanned ? `${counts.scanned} listings detected` : 'Waiting for Greenhouse listings'}</h3></div><span className="subtle-count">{summary?.updatedAt ? new Date(summary.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'NO SCAN YET'}</span></div>
       <div className="scan-metrics"><div><strong>{counts.eligible || 0}</strong><span>Eligible</span></div><div><strong>{counts.restricted || 0}</strong><span>Restricted</span></div><div><strong>{counts.uncertain || 0}</strong><span>Uncertain</span></div></div>
-      <div className="scan-legend"><span className="legend-green">Dusky Green · no direct conflict</span><span className="legend-red">Red · profile conflict</span><span className="legend-amber">Ivory Buff · needs evidence</span></div>
+      <div className="scan-legend"><span className="legend-green">Green · no direct conflict</span><span className="legend-red">Red · profile conflict</span><span className="legend-amber">Green outline · needs review</span></div>
     </section>
   </div>;
 }
