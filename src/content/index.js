@@ -316,6 +316,20 @@ function searchOverlay(card, report, listing, blacklisted) {
   card.title = blacklisted ? `${listing.company} is on your local blacklist.` : report.summary || '';
 }
 
+async function publishScanSummary(counts) {
+  lastSummary = {
+    origin: location.origin,
+    hostname: location.hostname,
+    url: location.href,
+    title: document.title,
+    ...counts,
+    updatedAt: new Date().toISOString(),
+    provider: 'Greenhouse'
+  };
+  await storage.setScanSummary(location.origin, lastSummary).catch(() => {});
+  chrome.runtime.sendMessage({ type: 'VEYRO_SCAN_SUMMARY', summary: lastSummary }).catch(() => {});
+}
+
 async function scanSearchPage() {
   if (!searchPage || !configured || !profile || stopped) return;
 
@@ -398,6 +412,19 @@ async function scanSearchPage() {
       searchPending.delete(key);
     }
   }
+
+  // Search results use a separate Greenhouse API path from board pages.
+  // Aggregate every currently decorated result after processing, including
+  // cards processed on earlier observer passes, then publish the latest scan.
+  const summaryCounts = { scanned: 0, eligible: 0, restricted: 0, uncertain: 0 };
+  for (const card of cards) {
+    if (!card.isConnected) continue;
+    const status = card.dataset.veyroStatus;
+    if (!['eligible', 'restricted', 'uncertain'].includes(status)) continue;
+    summaryCounts.scanned += 1;
+    summaryCounts[status] += 1;
+  }
+  if (summaryCounts.scanned > 0) await publishScanSummary(summaryCounts);
 }
 
 
@@ -435,9 +462,7 @@ async function scanSearchPage() {
         await persist(listing, report, blacklisted);
       }
     }
-    lastSummary = { origin: location.origin, hostname: location.hostname, url: location.href, title: document.title, ...counts, updatedAt: new Date().toISOString(), provider: 'Greenhouse' };
-    await storage.setScanSummary(location.origin, lastSummary).catch(() => {});
-    chrome.runtime.sendMessage({ type: 'VEYRO_SCAN_SUMMARY', summary: lastSummary }).catch(() => {});
+    await publishScanSummary(counts);
   }
 
   function scheduleScan() {

@@ -137,3 +137,66 @@ body{background:#EBD3A2}
 .result-hero-copy>p:last-child{color:rgba(0,79,70,.72)}
 .form-error{color:#BD5147}
 @media(prefers-reduced-motion:no-preference){.button-primary,.button-secondary,.button-danger-outline,.nav-item{transition:background-color .15s ease,border-color .15s ease,color .15s ease}}
+
+/* Veyro 1.0.0 readability pass: raise the type scale consistently across screens. */
+.veyro-shell{font-size:14px}
+.veyro-shell .brand-lockup strong{font-size:19px;letter-spacing:-.035em}
+.veyro-shell .brand-lockup small{font-size:10px;letter-spacing:.055em}
+.veyro-shell .local-indicator{font-size:10px;letter-spacing:.045em}
+.veyro-shell .nav-item{font-size:13px}
+.veyro-shell .nav-item>span{font-size:17px}
+.veyro-shell .nav-item i{font-size:10px}
+.veyro-shell .app-footer{font-size:10px;letter-spacing:.07em}
+.veyro-shell .eyebrow{font-size:10px;letter-spacing:.055em;font-weight:700}
+.veyro-shell .welcome-block h1{font-size:36px;line-height:1.04}
+.veyro-shell .welcome-block>p{font-size:13px;line-height:1.65;color:rgba(0,79,70,.88)}
+.veyro-shell .privacy-chip{font-size:10px;letter-spacing:.035em}
+.veyro-shell .panel-heading h3{font-size:15px}
+.veyro-shell .scan-description{font-size:12px;line-height:1.65;color:rgba(0,79,70,.88)}
+.veyro-shell .trust-row p{font-size:11px;line-height:1.6;color:rgba(0,79,70,.88)}
+.veyro-shell .trust-row>span{font-size:19px}
+.veyro-shell .profile-strip-copy strong{font-size:13px}
+.veyro-shell .profile-strip-copy span{font-size:11px;color:rgba(0,79,70,.86)}
+.veyro-shell .profile-avatar{font-size:13px}
+.veyro-shell .text-button,.veyro-shell .back-link{font-size:11px;font-weight:650}
+.veyro-shell .profile-ready{font-size:10px}
+.veyro-shell .subtle-count{font-size:10px;letter-spacing:.035em;color:rgba(0,79,70,.82)}
+.veyro-shell .scan-state{font-size:10px;letter-spacing:.045em;color:rgba(0,79,70,.82)}
+.veyro-shell .scan-metrics span{font-size:11px;color:rgba(0,79,70,.86)}
+.veyro-shell .scan-metrics strong{font-size:25px}
+.veyro-shell .scan-legend{font-size:10px;line-height:1.45;gap:6px}
+.veyro-shell .section-title h2{font-size:27px}
+.veyro-shell .muted,.veyro-shell .section-detail{font-size:12px;line-height:1.6;color:rgba(0,79,70,.84)}
+.veyro-shell .panel-heading .eyebrow{font-size:11px;letter-spacing:.045em}
+.veyro-shell .field-label{font-size:11px}
+.veyro-shell .field-hint{font-size:11px;line-height:1.55;color:rgba(0,79,70,.82)}
+.veyro-shell .field input,.veyro-shell .field textarea,.veyro-shell .field select,.veyro-shell .country-search{font-size:12px}
+.veyro-shell .button-primary,.veyro-shell .button-secondary,.veyro-shell .button-danger-outline{font-size:12px}
+.veyro-shell .optional-label,.veyro-shell .subtle-count{font-size:10px}
+.veyro-shell .status-pill{font-size:10px}
+.veyro-shell .metric span{font-size:10px}
+.veyro-shell .metric strong{font-size:22px}
+.veyro-shell .fact-row span,.veyro-shell .fact-row strong{font-size:11px}
+.veyro-shell .result-hero-copy h2{font-size:18px}
+.veyro-shell .result-hero-copy>p:last-child{font-size:12px;line-height:1.6;color:rgba(0,79,70,.86)}
+.veyro-shell .finding-heading h3,.veyro-shell .empty-state h3{font-size:16px}
+.veyro-shell .finding-card,.veyro-shell .finding-card p,.veyro-shell .empty-state p,.veyro-shell .empty-copy{font-size:12px;line-height:1.6}
+.veyro-shell .history-copy strong,.veyro-shell .company-row strong{font-size:13px}
+.veyro-shell .history-copy span{font-size:11px;color:rgba(0,79,70,.82)}
+.veyro-shell .toggle-copy strong{font-size:12px}
+.veyro-shell .toggle-copy small{font-size:11px;color:rgba(0,79,70,.82)}
+.veyro-shell .check-chip span{font-size:11px}
+.veyro-shell .sticky-save>span{font-size:11px;color:rgba(0,79,70,.82)}
+.veyro-shell .disclaimer,.veyro-shell .confidence,.veyro-shell .source-sentence,.veyro-shell .evidence-item>p{font-size:11px;line-height:1.55;color:rgba(0,79,70,.84)}
+.veyro-shell .evidence-category{font-size:10px;letter-spacing:.045em}
+.veyro-shell .scan-panel .panel-heading .eyebrow{font-size:11px;letter-spacing:.045em}
+@media(max-width:360px){
+  .veyro-shell .welcome-block h1{font-size:32px}
+  .veyro-shell .scan-legend{font-size:9px}
+  .veyro-shell .profile-strip{gap:7px;padding:9px}
+  .veyro-shell .profile-strip-copy span{white-space:normal}
+}
+
+.veyro-shell .welcome-top>.eyebrow{font-size:12px;letter-spacing:.035em}
+.veyro-shell .scan-panel .panel-heading .eyebrow{font-size:12px;letter-spacing:.035em}
+.veyro-shell .app-header .brand-lockup small{font-size:11px;letter-spacing:.045em}
