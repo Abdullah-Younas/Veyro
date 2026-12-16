@@ -4,6 +4,7 @@ export const STORAGE_KEYS = Object.freeze({
   companies: 'veyroCompanies',
   enabledSites: 'veyroEnabledSites',
   profileConfigured: 'veyroProfileConfigured',
+  resumeProfile: 'veyroResumeProfile',
   scanPrefix: 'veyroScan:'
 });
 
@@ -33,7 +34,7 @@ export function createStorageRepository(area) {
   return {
     async initialize() {
       const data = await area.get([
-        STORAGE_KEYS.profile, STORAGE_KEYS.history, STORAGE_KEYS.companies, STORAGE_KEYS.enabledSites, STORAGE_KEYS.profileConfigured
+        STORAGE_KEYS.profile, STORAGE_KEYS.history, STORAGE_KEYS.companies, STORAGE_KEYS.enabledSites, STORAGE_KEYS.profileConfigured, STORAGE_KEYS.resumeProfile
       ]);
       const profile = { ...clone(DEFAULT_PROFILE), ...(data[STORAGE_KEYS.profile] || {}) };
       profile.workAuthorizationCountries = asArray(profile.workAuthorizationCountries);
@@ -42,15 +43,17 @@ export function createStorageRepository(area) {
       const companies = [...new Set(asArray(data[STORAGE_KEYS.companies]).filter((item) => typeof item === 'string' && item.trim()).map((item) => item.trim()))];
       const enabledSites = [...new Set(asArray(data[STORAGE_KEYS.enabledSites]).filter((item) => typeof item === 'string'))];
       const profileConfigured = data[STORAGE_KEYS.profileConfigured] === true;
+      const resumeProfile = data[STORAGE_KEYS.resumeProfile] || null;
       const defaults = {
         [STORAGE_KEYS.profile]: profile,
         [STORAGE_KEYS.history]: history,
         [STORAGE_KEYS.companies]: companies,
         [STORAGE_KEYS.enabledSites]: enabledSites,
-        [STORAGE_KEYS.profileConfigured]: profileConfigured
+        [STORAGE_KEYS.profileConfigured]: profileConfigured,
+        [STORAGE_KEYS.resumeProfile]: resumeProfile
       };
       await area.set(defaults);
-      return { profile, history, companies, enabledSites, profileConfigured };
+      return { profile, history, companies, enabledSites, profileConfigured, resumeProfile };
     },
 
     async getProfile() {
@@ -67,6 +70,22 @@ export function createStorageRepository(area) {
       };
       await area.set({ [STORAGE_KEYS.profile]: next, [STORAGE_KEYS.profileConfigured]: true });
       return next;
+    },
+
+    async getResumeProfile() {
+      const data = await area.get(STORAGE_KEYS.resumeProfile);
+      return data[STORAGE_KEYS.resumeProfile] || null;
+    },
+
+    async saveResumeProfile(resumeProfile) {
+      if (!resumeProfile || !Array.isArray(resumeProfile.skills)) throw new TypeError('A parsed resume profile is required.');
+      await area.set({ [STORAGE_KEYS.resumeProfile]: clone(resumeProfile) });
+      return clone(resumeProfile);
+    },
+
+    async clearResumeProfile() {
+      await area.remove?.(STORAGE_KEYS.resumeProfile);
+      return null;
     },
 
     async getHistory() {
@@ -157,9 +176,10 @@ export function createStorageRepository(area) {
       );
       return {
         application: 'Veyro',
-        schemaVersion: 1,
+        schemaVersion: 2,
         exportedAt: new Date().toISOString(),
         profile: data[STORAGE_KEYS.profile] || clone(DEFAULT_PROFILE),
+        resumeProfile: data[STORAGE_KEYS.resumeProfile] || null,
         history: asArray(data[STORAGE_KEYS.history]),
         companies: asArray(data[STORAGE_KEYS.companies]),
         enabledSites: asArray(data[STORAGE_KEYS.enabledSites]),
@@ -175,12 +195,14 @@ export function createStorageRepository(area) {
       ]);
       await area.set({
         [STORAGE_KEYS.profile]: clone(DEFAULT_PROFILE),
+        [STORAGE_KEYS.resumeProfile]: null,
         [STORAGE_KEYS.history]: [],
         [STORAGE_KEYS.companies]: [],
         [STORAGE_KEYS.profileConfigured]: false
       });
       return {
         profile: clone(DEFAULT_PROFILE),
+        resumeProfile: null,
         history: [],
         companies: [],
         enabledSites: asArray(data[STORAGE_KEYS.enabledSites])

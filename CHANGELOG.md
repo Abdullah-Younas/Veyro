@@ -24,3 +24,10 @@
 - Establish Bricolage Grotesque as the display typeface with Manrope and system fallbacks.
 - Refine the interface with editorial typography, quieter borders, and restrained panel geometry.
 - Preserve distinct red restricted and amber uncertain states.
+
+## 1.2.0
+- Added optional local PDF, DOCX and TXT resume parsing.
+- Added deterministic resume-to-job skill matching with project and experience evidence.
+- Combined eligibility and resume relevance into one card status while retaining separate internal assessments and WHY? explanations.
+- Missing preferred skills no longer lower the match assessment; weak resume evidence leads to Uncertain rather than automatic rejection.
+- Kept confirmed eligibility blockers authoritative over resume relevance.

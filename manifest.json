@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Veyro",
   "short_name": "Veyro",
-  "version": "1.1.0",
-  "description": "Automatically screen job listings against your location, work authorization and employment preferences.",
+  "version": "1.2.0",
+  "description": "Screen job eligibility and resume relevance locally across supported job boards.",
   "action": {
     "default_title": "Veyro",
     "default_popup": "src/popup.html"

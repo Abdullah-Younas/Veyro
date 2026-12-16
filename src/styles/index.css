@@ -200,3 +200,12 @@ body{background:#EBD3A2}
 .veyro-shell .welcome-top>.eyebrow{font-size:12px;letter-spacing:.035em}
 .veyro-shell .scan-panel .panel-heading .eyebrow{font-size:12px;letter-spacing:.035em}
 .veyro-shell .app-header .brand-lockup small{font-size:11px;letter-spacing:.045em}
+
+.resume-panel .resume-summary{display:grid;gap:8px;padding:12px;border:1px solid rgba(0,79,70,.2);border-radius:9px;background:rgba(0,79,70,.035)}
+.resume-panel .resume-summary>strong{font-size:13px;color:#004F46}
+.resume-panel .resume-summary>span{font-size:11px;color:rgba(0,79,70,.78)}
+.resume-skills{display:flex;flex-wrap:wrap;gap:6px}
+.resume-skills span{padding:4px 7px;border:1px solid rgba(0,79,70,.2);border-radius:99px;font-size:10px;color:#004F46}
+.resume-upload{position:relative;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;margin-top:10px}
+.resume-upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.resume-panel .form-error{margin-top:8px;font-size:11px}

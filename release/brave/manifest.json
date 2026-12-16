@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Veyro",
   "short_name": "Veyro",
-  "version": "1.1.0",
-  "description": "Automatically screen job listings against your location, work authorization and employment preferences.",
+  "version": "1.2.0",
+  "description": "Screen job eligibility and resume relevance locally across supported job boards.",
   "action": {
     "default_title": "Veyro",
     "default_popup": "src/popup.html"
@@ -27,7 +27,7 @@
   "content_scripts": [
     {
       "js": [
-        "assets/index.js-loader-DrrnGTpe.js"
+        "assets/index.js-loader-CebYstlr.js"
       ],
       "matches": [
         "https://boards.greenhouse.io/*",
@@ -57,10 +57,10 @@
         "https://my.greenhouse.io/*"
       ],
       "resources": [
-        "assets/repository-CNmhkqvf.js",
-        "assets/repository-CNmhkqvf.js.map",
-        "assets/index.js-CUx9KuNP.js",
-        "assets/index.js-CUx9KuNP.js.map"
+        "assets/analyzeResume-DsTxEjea.js",
+        "assets/analyzeResume-DsTxEjea.js.map",
+        "assets/src-content-index.js-Dcd2Idjh.js",
+        "assets/src-content-index.js-Dcd2Idjh.js.map"
       ],
       "use_dynamic_url": false
     }

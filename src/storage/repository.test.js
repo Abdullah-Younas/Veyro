@@ -86,7 +86,7 @@ describe('Veyro local storage repository', () => {
     await store.initialize();
     const backup = await store.exportData();
     expect(backup.application).toBe('Veyro');
-    expect(backup.schemaVersion).toBe(1);
+    expect(backup.schemaVersion).toBe(2);
     expect(backup.scanSummaries['veyroScan:https://jobs.example']).toEqual({ scanned: 1 });
     expect(backup.unrelatedKey).toBeUndefined();
   });
@@ -118,4 +118,19 @@ describe('Veyro local storage repository', () => {
     expect(next.profileConfigured).toBe(true);
   });
 
+});
+
+describe('local resume profile storage', () => {
+  it('stores, retrieves, exports and clears the parsed resume profile', async () => {
+    const area = createMemoryArea();
+    const store = createStorageRepository(area);
+    const resumeProfile = { fileName: 'resume.pdf', skills: [{ name: 'C++' }], projects: [{ description: 'Built an engine.' }] };
+    await store.initialize();
+    await store.saveResumeProfile(resumeProfile);
+    expect(await store.getResumeProfile()).toEqual(resumeProfile);
+    expect((await store.exportData()).resumeProfile).toEqual(resumeProfile);
+    const cleared = await store.clearPersonalData();
+    expect(cleared.resumeProfile).toBeNull();
+    expect(await store.getResumeProfile()).toBeNull();
+  });
 });

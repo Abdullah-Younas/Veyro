@@ -23,7 +23,7 @@ export default defineManifest({
       'https://boards.greenhouse.io/*',
       'https://job-boards.greenhouse.io/*',
       'https://job-boards.eu.greenhouse.io/*',
-      'https://my.greenhouse.io/jobs/search*',
+      'https://my.greenhouse.io/*',
       'https://jobs.lever.co/*',
       'https://jobs.eu.lever.co/*',
       'https://jobs.ashbyhq.com/*',

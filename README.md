@@ -2,7 +2,7 @@
 
 **A free, local-first browser extension that screens public job listings against your candidate profile.**
 
-Veyro checks supported employer career pages in the background, evaluates job requirements against your saved profile, and labels listings **Eligible**, **Restricted**, or **Uncertain** with concise explanations. It is designed to help you decide which opportunities deserve a closer look. It does not apply for jobs or guarantee hiring or work authorization.
+Veyro checks supported employer career pages in the background, evaluates job requirements against your saved profile and optional resume, and labels listings **Eligible**, **Rejected**, or **Uncertain** with concise explanations. It combines eligibility and resume relevance into one card status while keeping both explanations separate in WHY?. It is designed to help you decide which opportunities deserve a closer look. It does not apply for jobs or guarantee hiring or work authorization.
 
 ## Download Veyro
 
@@ -21,6 +21,8 @@ The latest release must include these exact assets: `veyro-chrome.zip`, `veyro-b
 - Detects supported employer job boards automatically.
 - Retrieves published job listings and descriptions through provider job-board interfaces.
 - Evaluates location, work authorization, sponsorship, timezone, workplace and employment-type signals against your local candidate profile.
+- Optionally parses a PDF, DOCX or TXT resume locally and compares listed skills and project evidence with each job.
+- Combines eligibility and resume relevance into one compact job-card status; WHY? keeps the two explanations separate. Missing resume keywords are treated as evidence gaps, not proof of inability. Preferred skills do not lower the match assessment, and missing stated skills lead to review rather than automatic rejection. Scanned PDFs and complex PDF encodings may require a text-based copy.
 - Adds an on-page status and short explanation to detected job cards.
 - Keeps scan summaries, history, profile preferences and blacklist entries in browser extension storage.
 - Provides profile editing, data export and personal-data clearing controls.
@@ -49,7 +51,7 @@ Safari is not supported. Browser behavior can vary by version; consult release n
 
 ## Privacy at a glance
 
-- Candidate profile, preferences, scan summaries, scan history and blacklist entries are stored locally in browser extension storage.
+- Candidate profile, parsed resume profile, preferences, scan summaries, scan history and blacklist entries are stored locally in browser extension storage. The original resume file is parsed in memory and is not retained.
 - Veyro does not operate an account service or Veyro-hosted database in this release.
 - Veyro requests publicly available job information from the relevant ATS provider endpoint. Your candidate profile is not intentionally included in those requests.
 - ATS providers and network intermediaries may receive ordinary connection metadata such as your IP address and request metadata.
@@ -59,7 +61,7 @@ Read the full [Privacy Policy](PRIVACY.md) before use.
 
 ## Permissions
 
-- `storage`: stores your profile, preferences, scan summary, history and blacklist locally.
+- `storage`: stores your profile, parsed resume profile, preferences, scan summary, history and blacklist locally.
 - `activeTab`: supports browser access to the active tab where granted by the browser.
 - Host access is limited to public ATS API hosts used to retrieve listings: Greenhouse, Lever, Ashby and Workable.
 - Content scripts run only on the supported career-page host patterns listed in the browser manifest.
@@ -68,7 +70,7 @@ Veyro does not request unrestricted access to every website. Review the generate
 
 ## Eligibility results and limitations
 
-Veyro uses deterministic text-based rules. Job descriptions can be incomplete, ambiguous, outdated or inconsistent. **Eligible** means the available text did not reveal a direct conflict under the current rules. It is not a legal determination, immigration assessment, work-authorisation decision, promise of sponsorship or guarantee of employment. **Restricted** indicates a potential conflict with the saved profile. **Uncertain** means the available evidence is insufficient or ambiguous.
+Veyro uses deterministic text-based rules. Job descriptions can be incomplete, ambiguous, outdated or inconsistent. **Eligible** means the available text did not reveal a direct conflict under the current rules. It is not a legal determination, immigration assessment, work-authorisation decision, promise of sponsorship or guarantee of employment. **Rejected** indicates a confirmed conflict with the saved eligibility profile or a company blacklist entry. A weak resume match alone never rejects a candidate. **Uncertain** means the available evidence is insufficient or ambiguous.
 
 Always verify important requirements with the employer and, where appropriate, a qualified professional. Veyro does not submit applications, fill application forms, make hiring decisions, or access private employer systems.
 
@@ -114,4 +116,4 @@ These project policy documents are informational templates, not legal advice or 
 
 ## Project status
 
-Veyro's current release supports Greenhouse, Lever, Ashby and Workable public career boards. Resume parsing, resume-to-job matching, application submission, LinkedIn integration and additional ATS platforms are not included.
+Veyro's current release supports Greenhouse, Lever, Ashby and Workable public career boards. Resume parsing and resume-to-job matching are included in Veyro 1.2. Application submission and LinkedIn integration are not included.

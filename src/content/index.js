@@ -1,6 +1,7 @@
 import { analyzeJob } from '../engine/index.js';
 import { createStorageRepository, DEFAULT_PROFILE, STORAGE_KEYS } from '../storage/repository.js';
 import { detectATS, normalizeATSJobs } from '../integrations/ats.js';
+import { matchResumeToJob, combineJobAssessment } from '../resume/analyzeResume.js';
 
 (() => {
   const integration = detectATS(location.href);
@@ -17,6 +18,7 @@ import { detectATS, normalizeATSJobs } from '../integrations/ats.js';
   const overlayByCard = new WeakMap();
   const decorated = new Set();
   let profile = null;
+  let resumeProfile = null;
   let configured = false;
   let blacklist = [];
   let jobsById = new Map();
@@ -31,6 +33,7 @@ import { detectATS, normalizeATSJobs } from '../integrations/ats.js';
     return (parsed.body?.innerText || parsed.body?.textContent || '').replace(/\s+/g, ' ').trim();
   };
   const textOf = (node) => (node?.innerText || node?.textContent || '').replace(/\s+/g, ' ').trim();
+  const assessListing = (listing) => { const report = analyzeJob(listing, profile); report.resumeMatch = matchResumeToJob(listing, resumeProfile); report.assessment = combineJobAssessment(report.eligibility, report.resumeMatch); if (report.assessment.reason === 'resume_match_needs_review') report.summary = 'No direct eligibility conflict was found, but the resume does not show enough matching evidence to make a confident recommendation. Review the WHY? details; missing keywords do not prove missing ability.'; return report; };
   const getJobId = (node) => {
     const link = node.matches?.('a[href]') ? node : node.querySelector?.('a[href]');
     const href = link?.getAttribute('href') || '';
@@ -101,8 +104,8 @@ import { detectATS, normalizeATSJobs } from '../integrations/ats.js';
   }
 
   function decorate(card, listing, report, blacklisted) {
-    const status = blacklisted ? 'restricted' : report.eligibility.status;
-    const signature = `${status}|${listing.title}|${listing.company}|${JSON.stringify(profile)}`;
+    const status = blacklisted ? 'restricted' : (report.assessment?.status || report.eligibility.status);
+    const signature = `${status}|${listing.title}|${listing.company}|${JSON.stringify(profile)}|${JSON.stringify(resumeProfile)}`;
     if (overlayByCard.get(card) === signature && card.querySelector(':scope > [data-veyro-overlay="true"]')) return;
     removeOverlay(card);
     overlayByCard.set(card, signature);
@@ -126,18 +129,40 @@ import { detectATS, normalizeATSJobs } from '../integrations/ats.js';
     const veil = document.createElement('div'); veil.className = `veil ${status}`;
     const tag = document.createElement('div'); tag.className = `tag ${status}`;
     const dot = document.createElement('span'); dot.className = 'dot';
-    const label = document.createElement('span'); label.textContent = blacklisted ? 'Blacklisted' : status[0].toUpperCase() + status.slice(1);
+    const label = document.createElement('span'); label.textContent = status === 'restricted' ? 'Rejected' : status[0].toUpperCase() + status.slice(1);
     const why = document.createElement('button'); why.type = 'button'; why.textContent = 'Why?';
     tag.append(dot, label, why);
     const details = document.createElement('div'); details.className = `details ${status === 'uncertain' ? 'uncertain' : ''}`;
     const heading = document.createElement('strong');
     heading.textContent = blacklisted ? 'Employer is on your blacklist' : status === 'restricted' ? 'Conflicts with your profile' : status === 'eligible' ? 'No direct conflict detected' : 'More information is needed';
     details.appendChild(heading);
-    const findings = blacklisted ? [{ explanation: `${listing.company} is on your local blacklist.` }] : status === 'restricted' ? report.eligibility.blockers : status === 'eligible' ? report.eligibility.supporting : report.eligibility.uncertainties;
-    (findings || []).slice(0, 5).forEach((item) => { const p = document.createElement('p'); p.textContent = item.explanation; details.appendChild(p); });
+    if (blacklisted) {
+      const p = document.createElement('p'); p.textContent = `${listing.company} is on your local blacklist.`; details.appendChild(p);
+    } else {
+      const eligibilityTitle = document.createElement('strong'); eligibilityTitle.textContent = 'Eligibility'; details.appendChild(eligibilityTitle);
+      const eligibilityFindings = report.eligibility.status === 'restricted' ? report.eligibility.blockers : report.eligibility.status === 'eligible' ? report.eligibility.supporting : report.eligibility.uncertainties;
+      (eligibilityFindings || []).slice(0, 3).forEach((item) => { const p = document.createElement('p'); p.textContent = item.explanation; details.appendChild(p); });
+      const resumeTitle = document.createElement('strong'); resumeTitle.textContent = 'Resume match'; details.appendChild(resumeTitle);
+      const resume = report.resumeMatch;
+      const resumeLines = resume?.enabled ? [resume.explanation] : ['Add a resume in Veyro settings to include skills and project matching.'];
+      if (resume?.matchedSkills?.length) resumeLines.push(`Skills found: ${resume.matchedSkills.map((item) => `${item.name}${item.importance === 'required' ? ' · required' : item.importance === 'preferred' ? ' · preferred' : ''}`).join(', ')}.`);
+      if (resume?.missingSkills?.length) resumeLines.push(`Not found in resume: ${resume.missingSkills.map((item) => item.name).join(', ')}. These are evidence gaps, not proof you lack the skills.`);
+      (resume?.projectEvidence || []).forEach((project) => resumeLines.push(`Project evidence: ${project.description}`));
+      (resume?.experienceEvidence || []).forEach((line) => resumeLines.push(`Experience evidence: ${line}`));
+      (resume?.experienceNotes || []).forEach((note) => resumeLines.push(note));
+      resumeLines.forEach((line) => { const p = document.createElement('p'); p.textContent = line; details.appendChild(p); });
+    }
     (report.evidence || []).slice(0, 4).forEach((item) => { const q = document.createElement('div'); q.className = 'quote'; q.textContent = `“${item.matchedText || item.text}”`; details.appendChild(q); });
     const close = document.createElement('button'); close.className = 'close'; close.textContent = 'Close'; close.type = 'button'; details.appendChild(close);
-    why.addEventListener('click', (event) => { event.preventDefault(); event.stopPropagation(); details.classList.toggle('open'); });
+    let closeTimer = null;
+    const openDetails = () => { clearTimeout(closeTimer); details.classList.add('open'); };
+    const scheduleDetailsClose = () => { clearTimeout(closeTimer); closeTimer = setTimeout(() => details.classList.remove('open'), 180); };
+    why.addEventListener('mouseenter', openDetails);
+    why.addEventListener('mouseleave', scheduleDetailsClose);
+    why.addEventListener('focus', openDetails);
+    why.addEventListener('blur', scheduleDetailsClose);
+    details.addEventListener('mouseenter', openDetails);
+    details.addEventListener('mouseleave', scheduleDetailsClose);
     close.addEventListener('click', (event) => { event.preventDefault(); event.stopPropagation(); details.classList.remove('open'); });
     shadow.append(style, veil, tag, details);
     card.appendChild(hostNode);
@@ -199,7 +224,7 @@ function evidenceTone(item) {
 }
 
 function searchOverlay(card, report, listing, blacklisted) {
-  const status = blacklisted ? 'restricted' : report.eligibility.status;
+  const status = blacklisted ? 'restricted' : (report.assessment?.status || report.eligibility.status);
   card.querySelector(':scope > [data-veyro-search-overlay]')?.remove();
 
   const hostNode = document.createElement('div');
@@ -224,7 +249,7 @@ function searchOverlay(card, report, listing, blacklisted) {
   const trigger = document.createElement('button');
   trigger.type = 'button';
   trigger.className = `trigger ${status}`;
-  trigger.textContent = `${blacklisted ? 'BLACKLISTED' : status.toUpperCase()} · WHY?`;
+  trigger.textContent = `${status === 'restricted' ? 'REJECTED' : status.toUpperCase()} · WHY?`;
   trigger.setAttribute('aria-expanded', 'false');
 
   const panel = document.createElement('section');
@@ -234,42 +259,24 @@ function searchOverlay(card, report, listing, blacklisted) {
   heading.textContent = blacklisted ? 'Employer is on your blacklist' : status === 'restricted' ? 'Conflicts with your profile' : status === 'eligible' ? 'Eligibility signals' : 'Why this is uncertain';
   panel.appendChild(heading);
 
-  let findings;
-  if (blacklisted) {
-    findings = [{ explanation: `${listing.company} is on your local blacklist.` }];
-  } else if (status === 'restricted') {
-    findings = [
-      ...(report.eligibility.blockers || []),
-      ...(report.eligibility.uncertainties || [])
-    ];
-  } else if (status === 'eligible') {
-    findings = report.eligibility.supporting || [];
-  } else {
-    findings = report.eligibility.uncertainties || [];
-  }
-
-  const uniqueFindings = [...new Map(
-    findings
-      .filter((item) => item?.explanation)
-      .map((item) => [item.code || item.explanation, item])
-  ).values()].slice(0, 3);
-
-  if (uniqueFindings.length) {
-    const list = document.createElement('ul');
-    list.className = 'reasons';
-    for (const finding of uniqueFindings) {
-      const reason = document.createElement('li');
-      reason.textContent = finding.explanation;
-      list.appendChild(reason);
-    }
-    panel.appendChild(list);
-  } else {
-    const empty = document.createElement('p');
-    empty.className = 'empty';
-    empty.textContent = status === 'eligible'
-      ? 'No direct conflict was found in the available listing details.'
-      : 'The listing does not provide enough information to confirm eligibility.';
-    panel.appendChild(empty);
+  const addPanelSection = (title, lines) => {
+    const label = document.createElement('div'); label.className = 'heading'; label.textContent = title; panel.appendChild(label);
+    const list = document.createElement('ul'); list.className = 'reasons';
+    for (const line of lines.filter(Boolean).slice(0, 5)) { const item = document.createElement('li'); item.textContent = line; list.appendChild(item); }
+    if (list.childElementCount) panel.appendChild(list);
+  };
+  if (blacklisted) addPanelSection('Company filter', [`${listing.company} is on your local blacklist.`]);
+  else {
+    const eligibilityLines = report.eligibility.status === 'restricted' ? report.eligibility.blockers : report.eligibility.status === 'eligible' ? report.eligibility.supporting : report.eligibility.uncertainties;
+    addPanelSection('Eligibility', (eligibilityLines || []).map((item) => item.explanation));
+    const resume = report.resumeMatch;
+    const resumeLines = resume?.enabled ? [resume.explanation] : ['Add a resume in Veyro settings to include skills and project matching.'];
+    if (resume?.matchedSkills?.length) resumeLines.push(`Skills found: ${resume.matchedSkills.map((item) => `${item.name}${item.importance === 'required' ? ' · required' : item.importance === 'preferred' ? ' · preferred' : ''}`).join(', ')}.`);
+    if (resume?.missingSkills?.length) resumeLines.push(`Not found in resume: ${resume.missingSkills.map((item) => `${item.name}${item.importance === 'required' ? ' · required' : item.importance === 'preferred' ? ' · preferred' : ''}`).join(', ')}. Missing evidence does not prove missing ability.`);
+    (resume?.projectEvidence || []).forEach((project) => resumeLines.push(`Project evidence: ${project.description}`));
+    (resume?.experienceEvidence || []).forEach((line) => resumeLines.push(`Experience evidence: ${line}`));
+    (resume?.experienceNotes || []).forEach((note) => resumeLines.push(note));
+    addPanelSection('Resume match', resumeLines);
   }
 
   let hoverCloseTimer = null;
@@ -396,7 +403,7 @@ async function scanSearchPage() {
         source: 'Greenhouse Search'
       };
 
-      const report = analyzeJob(listing, profile);
+      const report = assessListing(listing);
       const companyKey = listing.company.trim().toLowerCase();
 
       const blacklisted = blacklist.some(
@@ -452,7 +459,9 @@ async function scanSearchPage() {
       company: listing.company,
       location: listing.location,
       url: listing.url,
-      status: blacklisted ? 'restricted' : report.eligibility.status,
+      status: blacklisted ? 'restricted' : (report.assessment?.status || report.eligibility.status),
+      eligibilityStatus: report.eligibility.status,
+      resumeMatchStatus: report.resumeMatch?.status || 'not_configured',
       explanation: blacklisted ? 'Employer is on your blacklist.' : report.summary,
       when: new Date().toISOString()
     });
@@ -466,11 +475,11 @@ async function scanSearchPage() {
       const job = jobsById.get(id);
       if (!job || !card?.isConnected) continue;
       const listing = listingFrom(job);
-      const report = analyzeJob(listing, profile);
+      const report = assessListing(listing);
       const companyKey = listing.company.trim().toLowerCase();
       const blacklisted = blacklist.some((name) => name.trim().toLowerCase() === companyKey);
       decorate(card, listing, report, blacklisted);
-      const status = blacklisted ? 'restricted' : report.eligibility.status;
+      const status = blacklisted ? 'restricted' : report.assessment.status;
       counts.scanned += 1;
       counts[status] += 1;
       if (!persistedFingerprints.has(report.fingerprint)) {
@@ -516,9 +525,10 @@ async function scanSearchPage() {
   function onStorageChange(changes, area) {
     if (area !== 'local') return;
     if (changes[STORAGE_KEYS.profile]) profile = changes[STORAGE_KEYS.profile].newValue || DEFAULT_PROFILE;
+  if (changes[STORAGE_KEYS.resumeProfile]) resumeProfile = changes[STORAGE_KEYS.resumeProfile].newValue || null;
     if (changes[STORAGE_KEYS.profileConfigured]) configured = changes[STORAGE_KEYS.profileConfigured].newValue === true;
     if (changes[STORAGE_KEYS.companies]) blacklist = changes[STORAGE_KEYS.companies].newValue || [];
-    if (changes[STORAGE_KEYS.profile] || changes[STORAGE_KEYS.profileConfigured] || changes[STORAGE_KEYS.companies]) {
+    if (changes[STORAGE_KEYS.profile] || changes[STORAGE_KEYS.profileConfigured] || changes[STORAGE_KEYS.companies] || changes[STORAGE_KEYS.resumeProfile]) {
       if (searchPage) {
         document.querySelectorAll('[data-provides="search-result"]').forEach((card) => {
           card.dataset.veyroProcessed = '';
@@ -534,6 +544,7 @@ async function scanSearchPage() {
 
 storage.initialize().then((state) => {
   profile = state.profile;
+  resumeProfile = state.resumeProfile || null;
   configured = state.profileConfigured;
   blacklist = state.companies;
 

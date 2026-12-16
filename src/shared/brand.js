@@ -3,7 +3,7 @@
 // namespace all follow.
 export const BRAND = {
   name: 'Veyro',
-  tagline: 'Job eligibility and listing quality, checked locally.',
+  tagline: 'Job eligibility and resume relevance, checked locally.',
   // Prefix for chrome.storage.local keys. Changing this orphans existing data,
   // so keep it stable once real users exist.
   storagePrefix: 'jec',

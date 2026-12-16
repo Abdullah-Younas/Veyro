@@ -10,7 +10,7 @@ Veyro is an independent browser extension that compares publicly available job-l
 
 ## 2. No guarantee or professional advice
 
-Veyro's results are generated from text and rules and may be incomplete, inaccurate or out of date. An **Eligible** result does not establish that you have legal permission to work, that an employer will consider or hire you, or that sponsorship or relocation will be provided. A **Restricted** or **Uncertain** result may also require further review.
+Veyro's results are generated from text and rules and may be incomplete, inaccurate or out of date. An **Eligible** result does not establish that you have legal permission to work, that an employer will consider or hire you, or that sponsorship or relocation will be provided. A **Rejected** result indicates a confirmed eligibility conflict or a company blacklist entry identified by Veyro. Resume-match weakness alone never produces Rejected. An **Uncertain** result means the available evidence is incomplete. Resume matching is based on text extracted from a resume and job listing; it cannot measure a person’s full ability, and missing keywords or preferred skills do not prove a candidate lacks those skills.
 
 You are responsible for verifying job requirements, work authorisation, sponsorship, location, compensation and all other important details with the employer and appropriate qualified professionals. Do not rely on Veyro as a substitute for legal, immigration, financial, career or other professional advice.
 
