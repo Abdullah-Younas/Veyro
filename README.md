@@ -1,50 +1,80 @@
-# Veyro 1.0.0
+# Veyro
 
-**A free, local-first job eligibility checker for Greenhouse-hosted career sites.**
+**A free, local-first browser extension that screens public job listings against your candidate profile.**
 
-Veyro is a Chrome Manifest V3 extension MVP. After installation, the user completes a one-time candidate profile. From then on, opening a supported Greenhouse job board automatically loads its public job-board listings, evaluates the available job information against that profile, and adds an eligibility overlay to detected listings. There is no account, signup, Veyro backend, subscription, manual job paste, or per-site activation.
+Veyro checks supported employer career pages in the background, evaluates job requirements against your saved profile, and labels listings **Eligible**, **Restricted**, or **Uncertain** with concise explanations. It is designed to help you decide which opportunities deserve a closer look. It does not apply for jobs or guarantee hiring or work authorization.
 
-## MVP scope
+## Download Veyro
 
-- Greenhouse hosted boards: `boards.greenhouse.io`, `job-boards.greenhouse.io`, and `job-boards.eu.greenhouse.io`.
-- Public Greenhouse Job Board API: `GET https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs?content=true`.
-- Automatic DOM detection and overlays for job cards and job detail pages.
-- Three outcomes: **Eligible**, **Restricted**, and **Uncertain**, with concise explanations surfaced on each listing.
-- Evidence details in the overlay, including matched listing text and rule explanations.
-- One-time profile setup, local scan history, duplicate fingerprints, and company blacklist.
-- Candidate profile and scan history stored in `chrome.storage.local`.
-- No job application submission, form automation, login access, or account actions.
+Choose the ZIP for your browser from the [latest GitHub Release](../../releases/latest). Each browser ZIP contains only the built extension files for that browser.
 
-## Install for local testing
+| Browser | Release asset | Install |
+| --- | --- | --- |
+| Chrome | `veyro-chrome.zip` | Extract it, open `chrome://extensions`, enable **Developer mode**, select **Load unpacked**, and choose the extracted folder. |
+| Brave | `veyro-brave.zip` | Extract it, open `brave://extensions`, enable **Developer mode**, select **Load unpacked**, and choose the extracted folder. |
+| Firefox | `veyro-firefox.zip` | Extract it, open `about:debugging#/runtime/this-firefox`, select **Load Temporary Add-on**, and choose `manifest.json`. Temporary add-ons are removed when Firefox restarts. Regular installation requires a signed release distributed through an accepted Firefox channel. |
 
-1. Install Node.js 20 or newer.
-2. Run `npm ci`.
-3. Run `npm test`.
-4. Run `npm run build`.
-5. In Chrome, open `chrome://extensions`.
-6. Enable **Developer mode**, choose **Load unpacked**, and select the generated `dist/` directory.
-7. Open the Veyro extension popup and complete the one-time profile setup.
-8. Open a Greenhouse-hosted career page. Listings should be scanned automatically.
+The latest release must include these exact assets: `veyro-chrome.zip`, `veyro-brave.zip`, and `veyro-firefox.zip`. The repository source archive is not an installable extension package.
 
-## Privacy and permissions
+## What Veyro does
 
-The extension requests the `storage` permission and host access only to `boards-api.greenhouse.io` for the public Greenhouse job feed. Its content script runs only on the three Greenhouse-hosted board domains listed above. Candidate profile data, scan results, and blacklist entries remain in local Chrome storage. The background worker fetches public job-board data from Greenhouse; it does not transmit candidate data or browsing history.
+- Detects supported employer job boards automatically.
+- Retrieves published job listings and descriptions through provider job-board interfaces.
+- Evaluates location, work authorization, sponsorship, timezone, workplace and employment-type signals against your local candidate profile.
+- Adds an on-page status and short explanation to detected job cards.
+- Keeps scan summaries, history, profile preferences and blacklist entries in browser extension storage.
+- Provides profile editing, data export and personal-data clearing controls.
+- Works without a Veyro account, signup, subscription or Veyro-hosted backend.
 
-## Important limitations
+## Supported ATS platforms
 
-- This MVP supports Greenhouse-hosted boards only. It does not integrate with LinkedIn, Indeed, Lever, Ashby, Workable, or custom career sites.
-- Greenhouse board tokens and public API availability are required. A board may be unavailable, private, or configured differently.
-- The overlay depends on Greenhouse page markup and may need selector updates as the site changes.
-- Eligibility is a deterministic text-based screening aid, not legal, immigration, or hiring advice. An **Eligible** result means no direct conflict was detected by the available rules, not that the employer will hire or sponsor the candidate.
-- Timezone overlap and nuanced sponsorship language can remain uncertain and require human verification.
-- Browser extension access and behavior are subject to Chrome policies and Greenhouse site changes.
+| ATS | Supported career-page patterns | Data source |
+| --- | --- | --- |
+| Greenhouse | `boards.greenhouse.io`, `job-boards.greenhouse.io`, `job-boards.eu.greenhouse.io`, selected `my.greenhouse.io` search page | Public Greenhouse Job Board API |
+| Lever | `jobs.lever.co`, `jobs.eu.lever.co` | Public Lever Postings API |
+| Ashby | `jobs.ashbyhq.com` | Public Ashby Job Postings API |
+| Workable | `apply.workable.com` and company `*.workable.com` career pages | Public Workable account job-board endpoint |
 
-## Development
+Veyro identifies the employer's board from its career-page URL. These interfaces return listings for an individual employer board; they are not a global job search API. Coverage depends on the employer's ATS configuration, public listing availability and page markup. Some custom career sites may not be detectable even when their employer uses one of these ATS products.
 
-- React + Vite + CRXJS
-- Manifest V3
-- Deterministic JavaScript analysis engine
-- Vitest
+LinkedIn, Indeed, SmartRecruiters, Recruitee and Workday are not integrated in this release. Veyro does not scrape LinkedIn or bypass login, access controls or anti-automation measures.
+
+## Browser support
+
+- **Chrome:** Chromium Manifest V3 build using a service worker.
+- **Brave:** Chromium-compatible Manifest V3 build.
+- **Firefox:** Separate build using Firefox's supported background-script configuration and a bundled classic content script.
+
+Safari is not supported. Browser behavior can vary by version; consult release notes for the tested versions and known limitations.
+
+## Privacy at a glance
+
+- Candidate profile, preferences, scan summaries, scan history and blacklist entries are stored locally in browser extension storage.
+- Veyro does not operate an account service or Veyro-hosted database in this release.
+- Veyro requests publicly available job information from the relevant ATS provider endpoint. Your candidate profile is not intentionally included in those requests.
+- ATS providers and network intermediaries may receive ordinary connection metadata such as your IP address and request metadata.
+- The extension does not include Veyro-operated analytics, advertising, tracking pixels or third-party analytics SDKs.
+
+Read the full [Privacy Policy](PRIVACY.md) before use.
+
+## Permissions
+
+- `storage`: stores your profile, preferences, scan summary, history and blacklist locally.
+- `activeTab`: supports browser access to the active tab where granted by the browser.
+- Host access is limited to public ATS API hosts used to retrieve listings: Greenhouse, Lever, Ashby and Workable.
+- Content scripts run only on the supported career-page host patterns listed in the browser manifest.
+
+Veyro does not request unrestricted access to every website. Review the generated `manifest.json` in each release ZIP to see the exact permissions for that build.
+
+## Eligibility results and limitations
+
+Veyro uses deterministic text-based rules. Job descriptions can be incomplete, ambiguous, outdated or inconsistent. **Eligible** means the available text did not reveal a direct conflict under the current rules. It is not a legal determination, immigration assessment, work-authorisation decision, promise of sponsorship or guarantee of employment. **Restricted** indicates a potential conflict with the saved profile. **Uncertain** means the available evidence is insufficient or ambiguous.
+
+Always verify important requirements with the employer and, where appropriate, a qualified professional. Veyro does not submit applications, fill application forms, make hiring decisions, or access private employer systems.
+
+## Build from source
+
+Requirements: Node.js 20 or newer, npm, and the system `zip` utility.
 
 ```bash
 npm ci
@@ -52,23 +82,36 @@ npm test
 npm run build
 ```
 
+The build creates browser-specific folders and ZIP archives under `release/`:
 
-## Build locally
-
-```bash
-npm ci
-npm run build
+```text
+release/
+  chrome/
+  brave/
+  firefox/
+  veyro-chrome.zip
+  veyro-brave.zip
+  veyro-firefox.zip
 ```
 
-Then open `chrome://extensions`, enable Developer mode, and load the generated `dist/` directory as an unpacked extension. After changing source code, rebuild and click Reload on the extension before refreshing Greenhouse.
+To package an existing `dist/` build without rebuilding:
 
-## Greenhouse evidence panels (0.7.0)
+```bash
+npm run package:browsers
+```
 
-On `my.greenhouse.io/jobs/search`, click the Veyro status label on a job card to expand its eligibility explanation and grouped source evidence. Export-control wording is surfaced for manual review and is not, by itself, treated as proof of ineligibility.
+## Legal and project policies
 
+This repository currently has no software license file. Public visibility does not by itself grant permission to reuse, modify, redistribute or sell the source code. Do not assume the project is open source until a license is added.
 
-## 1.0.0 visual release
+- [Privacy Policy](PRIVACY.md)
+- [Terms of Use](TERMS.md)
+- [Security Policy](SECURITY.md)
 
-- Consolidated the interface around Ivory Buff (`#EBD3A2`) and Dusky Green (`#004F46`).
-- Reserved muted red (`#BD5147`) for restricted outcomes only.
-- Kept the existing system font stack. No font downloads, remote font requests, or added runtime dependencies.
+Veyro is an independent project and is not affiliated with, endorsed by or sponsored by Greenhouse Software, Lever, Ashby, Workable, Google, Brave Software, Mozilla or any employer whose listings may appear. Product and company names are used only to identify supported services.
+
+These project policy documents are informational templates, not legal advice or a substitute for jurisdiction-specific legal review.
+
+## Project status
+
+Veyro's current release supports Greenhouse, Lever, Ashby and Workable public career boards. Resume parsing, resume-to-job matching, application submission, LinkedIn integration and additional ATS platforms are not included.

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Veyro",
   "short_name": "Veyro",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Automatically screen job listings against your location, work authorization and employment preferences.",
   "action": {
     "default_title": "Veyro",
@@ -18,7 +18,11 @@
   },
   "options_page": "src/options.html",
   "host_permissions": [
-    "https://boards-api.greenhouse.io/*"
+    "https://boards-api.greenhouse.io/*",
+    "https://api.lever.co/*",
+    "https://api.eu.lever.co/*",
+    "https://api.ashbyhq.com/*",
+    "https://www.workable.com/*"
   ],
   "content_scripts": [
     {
@@ -26,7 +30,12 @@
         "https://boards.greenhouse.io/*",
         "https://job-boards.greenhouse.io/*",
         "https://job-boards.eu.greenhouse.io/*",
-        "https://my.greenhouse.io/*"
+        "https://my.greenhouse.io/*",
+        "https://jobs.lever.co/*",
+        "https://jobs.eu.lever.co/*",
+        "https://jobs.ashbyhq.com/*",
+        "https://apply.workable.com/*",
+        "https://*.workable.com/*"
       ],
       "js": [
         "src/content/index.js"

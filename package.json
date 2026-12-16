@@ -1,14 +1,17 @@
 {
   "name": "veyro-extension",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "A privacy-first extension for evaluating job eligibility and listing quality.",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/build.mjs",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "build:chromium": "vite build --config vite.config.js",
+    "build:firefox-content": "vite build --config vite.content.config.js",
+    "package:browsers": "node scripts/package-browsers.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

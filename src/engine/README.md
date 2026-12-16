@@ -1,36 +1,26 @@
 # Veyro analysis engine
 
-The engine is deterministic, local-only JavaScript. It has no React, Chrome, network, storage, AI or paid-service dependencies.
+The analysis engine accepts a normalized job listing and the user's locally stored candidate profile. It returns eligibility status, explanations, evidence and a fingerprint used for local history and duplicate handling.
 
-## Public API
+## Supported ATS adapters
 
-```js
-import { analyzeJob } from './engine/index.js';
+Provider-specific network and URL handling lives in `src/integrations/ats.js` and `src/background.js`. The adapters normalize public job-board records into the same listing shape before they reach the engine:
 
-const report = analyzeJob(
-  { title: 'Frontend Engineer', company: 'Example', description: jobDescription },
-  {
-    countryOfResidence: 'PK',
-    workAuthorizationCountries: ['PK'],
-    requiresVisaSponsorship: true,
-    willingToRelocate: false,
-    willingToWorkOnsite: false,
-    willingToWorkHybrid: true,
-    timezone: 'Asia/Karachi'
-  },
-  { now: '2026-12-12T00:00:00Z', knownFingerprints: [] }
-);
-```
+- Greenhouse: public Job Board API.
+- Lever: public Postings API (`/v0/postings/{site}?mode=json`).
+- Ashby: public Job Postings API (`/posting-api/job-board/{board}`).
+- Workable: public account jobs endpoint (`/api/accounts/{subdomain}?details=true`).
 
-`countryOfResidence` and `workAuthorizationCountries` are deliberately separate. Applicant-country restrictions are extracted only when location is connected to candidate eligibility language. Office and workplace locations are recorded separately and are not automatically treated as residence restrictions. Mentioning a country as a customer market, client location or travel destination is not treated as a candidate restriction.
+The engine itself should remain provider-agnostic. Add new ATS support by implementing detection, retrieval and normalization in the integration layer, not by duplicating eligibility rules.
 
-The three eligibility outcomes are `eligible`, `restricted` and `uncertain`. Missing location information never implies worldwide eligibility. Evidence contains the full source sentence plus a `matchedText` field when a rule identifies an exact phrase; evidence confidence is a heuristic, not a statistical probability.
+## Result categories
 
-## Known MVP boundaries
+- `eligible`: no direct conflict was found in the available listing text.
+- `restricted`: one or more explicit conflicts were detected.
+- `uncertain`: available information is insufficient or ambiguous.
 
-- Country/region coverage is a curated alias set, not a legal jurisdiction database.
-- EU and EEA membership are curated sets; APAC, LATAM and EMEA are approximate product groupings, not legal or immigration classifications.
-- Timezone detection distinguishes mandatory, preferred and flexible wording, and can compare explicit UTC offsets with an IANA timezone. It does not calculate actual overlapping working hours yet.
-- Date extraction supports explicit relative ages and ISO dates, not every job-board date format.
-- Duplicate detection is a deterministic local fingerprint, not semantic similarity.
-- Regex evidence can be ambiguous. Review `uncertain` and conflicting evidence rather than treating a score as legal advice.
+These are informational signals, not legal, immigration, employment or hiring determinations. Missing information must not be treated as proof of eligibility.
+
+## Tests
+
+Run `npm test` from the repository root. Adapter tests cover provider detection and normalized listing fields; engine tests cover classification rules and evidence.

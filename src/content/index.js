@@ -1,24 +1,17 @@
 import { analyzeJob } from '../engine/index.js';
 import { createStorageRepository, DEFAULT_PROFILE, STORAGE_KEYS } from '../storage/repository.js';
+import { detectATS, normalizeATSJobs } from '../integrations/ats.js';
 
 (() => {
-  if (window.__VEYRO_GREENHOUSE_RUNNING__) return;
-  const host = location.hostname.toLowerCase();
-  const searchPage =
-  host === 'my.greenhouse.io' &&
-  location.pathname.startsWith('/jobs/search');
-
-  const supportedHosts = [
-    'boards.greenhouse.io',
-    'job-boards.greenhouse.io',
-    'job-boards.eu.greenhouse.io'
-  ];
-
-  if (!supportedHosts.includes(host) && !searchPage) return;
-  window.__VEYRO_GREENHOUSE_RUNNING__ = true;
+  const integration = detectATS(location.href);
+  if (!integration) return;
+  const runningKey = `__VEYRO_${integration.id.toUpperCase()}_RUNNING__`;
+  if (window[runningKey]) return;
+  const searchPage = integration.searchPage === true;
+  window[runningKey] = true;
 
   const storage = createStorageRepository(chrome.storage.local);
-  const boardToken = decodeURIComponent(location.pathname.split('/').filter(Boolean)[0] || '');
+  const boardToken = integration.board;
   const detailMatch = location.pathname.match(/\/jobs\/(\d+)/i) || location.search.match(/[?&]gh_jid=(\d+)/i);
   const detailId = detailMatch ? String(detailMatch[1]) : null;
   const overlayByCard = new WeakMap();
@@ -39,22 +32,34 @@ import { createStorageRepository, DEFAULT_PROFILE, STORAGE_KEYS } from '../stora
   };
   const textOf = (node) => (node?.innerText || node?.textContent || '').replace(/\s+/g, ' ').trim();
   const getJobId = (node) => {
-    const link = node.matches?.('a[href]') ? node : node.querySelector?.('a[href*="/jobs/"]');
+    const link = node.matches?.('a[href]') ? node : node.querySelector?.('a[href]');
     const href = link?.getAttribute('href') || '';
-    const match = href.match(/\/jobs\/(\d+)/i) || href.match(/[?&]gh_jid=(\d+)/i);
-    if (match) return String(match[1]);
+    if (integration.id === 'greenhouse') {
+      const match = href.match(/\/jobs\/(\d+)/i) || href.match(/[?&]gh_jid=(\d+)/i);
+      if (match) return String(match[1]);
+    }
+    try {
+      const path = new URL(href, location.origin).pathname.split('/').filter(Boolean);
+      if (path.length) return String(path[path.length - 1]);
+    } catch {}
     const dataId = node.getAttribute?.('data-job-id') || node.querySelector?.('[data-job-id]')?.getAttribute('data-job-id');
     return dataId ? String(dataId) : null;
   };
-  const cardFor = (anchor) => anchor.closest('[data-job-id], [data-testid*="job" i], article, li, .opening, [class*="opening" i], [class*="job" i]') || anchor.parentElement;
+  const cardFor = (anchor) => {
+    const candidate = anchor.closest('[data-job-id], [data-testid*="job" i], article, li, .posting, .opening, [class*="opening" i], [class*="job" i]');
+    return candidate === anchor ? anchor.parentElement : (candidate || anchor.parentElement);
+  };
 
   function collectCards() {
-    if (detailId) {
+    if (integration.id === 'greenhouse' && detailId) {
       const main = document.querySelector('main, [role="main"], article') || document.body;
       return main ? [{ card: main, id: detailId }] : [];
     }
     const found = new Map();
-    document.querySelectorAll('a[href*="/jobs/"]').forEach((anchor) => {
+    const selector = integration.id === 'greenhouse' ? 'a[href*="/jobs/"]'
+      : integration.id === 'workable' ? 'a[href*="/j/"], a[href*="/jobs/"]'
+      : 'a[href]';
+    document.querySelectorAll(selector).forEach((anchor) => {
       const id = getJobId(anchor);
       if (!id || !jobsById.has(id)) return;
       const card = cardFor(anchor);
@@ -64,6 +69,17 @@ import { createStorageRepository, DEFAULT_PROFILE, STORAGE_KEYS } from '../stora
   }
 
   function listingFrom(job) {
+    if (integration.id !== 'greenhouse') {
+      return {
+        title: job.title || 'Job listing',
+        company: job.company || document.title.replace(/\s*[-|].*$/, '').trim() || 'Company not identified',
+        location: job.location || '',
+        description: htmlToText(job.description || ''),
+        url: job.url || location.href,
+        postedAt: job.postedAt || null,
+        source: `${integration.id[0].toUpperCase()}${integration.id.slice(1)} public job board`
+      };
+    }
     const locationName = job.location?.name || (Array.isArray(job.offices) ? job.offices.map((office) => office.name).filter(Boolean).join(', ') : '');
     const description = htmlToText(job.content || '');
     const metadata = [job.departments?.map((item) => item.name).join(', '), job.offices?.map((item) => item.name).join(', ')].filter(Boolean).join(' | ');
@@ -324,7 +340,7 @@ async function publishScanSummary(counts) {
     title: document.title,
     ...counts,
     updatedAt: new Date().toISOString(),
-    provider: 'Greenhouse'
+    provider: integration.id[0].toUpperCase() + integration.id.slice(1)
   };
   await storage.setScanSummary(location.origin, lastSummary).catch(() => {});
   chrome.runtime.sendMessage({ type: 'VEYRO_SCAN_SUMMARY', summary: lastSummary }).catch(() => {});
@@ -443,7 +459,7 @@ async function scanSearchPage() {
   }
 
   async function scan() {
-    if (stopped || !configured || !profile || !jobsById.size) return;
+    if (stopped || !configured || !profile) return;
     const cards = collectCards();
     const counts = { scanned: 0, eligible: 0, restricted: 0, uncertain: 0 };
     for (const { id, card } of cards) {
@@ -478,9 +494,16 @@ async function scanSearchPage() {
 
   async function loadBoard() {
     if (!boardToken) return;
-    const response = await chrome.runtime.sendMessage({ type: 'VEYRO_GREENHOUSE_JOBS', boardToken });
-    if (!response?.ok) throw new Error(response?.error || 'Greenhouse job data unavailable.');
-    jobsById = new Map((response.jobs || []).map((job) => [String(job.id), job]));
+    const response = await chrome.runtime.sendMessage({ type: 'VEYRO_ATS_JOBS', provider: integration.id, board: boardToken });
+    if (!response?.ok) throw new Error(response?.error || `${integration.id} job data unavailable.`);
+    const jobs = integration.id === 'greenhouse'
+      ? (response.data?.jobs || [])
+      : normalizeATSJobs(integration.id, response.data, boardToken, location.hostname);
+    jobsById = new Map();
+    for (const job of jobs) {
+      jobsById.set(String(job.id), job);
+      if (job.key) jobsById.set(String(job.key), job);
+    }
     scheduleScan();
   }
 
@@ -488,7 +511,7 @@ async function scanSearchPage() {
     stopped = true; observer?.disconnect(); clearTimeout(timer);
     chrome.storage.onChanged.removeListener(onStorageChange);
     decorated.forEach(removeOverlay);
-    window.__VEYRO_GREENHOUSE_RUNNING__ = false;
+    window[runningKey] = false;
   }
   function onStorageChange(changes, area) {
     if (area !== 'local') return;
@@ -532,6 +555,6 @@ storage.initialize().then((state) => {
   });
 
 }).catch((error) => {
-  console.warn('[Veyro] Greenhouse scan could not start:', error);
+  console.warn(`[Veyro] ${integration.id} scan could not start:`, error);
 });
 })();
