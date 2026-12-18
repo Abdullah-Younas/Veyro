@@ -1,6 +1,6 @@
 import { analyzeJob } from '../engine/index.js';
 import { createStorageRepository, DEFAULT_PROFILE, STORAGE_KEYS } from '../storage/repository.js';
-import { detectATS, normalizeATSJobs } from '../integrations/ats.js';
+import { detectATS } from '../integrations/ats.js';
 import { matchResumeToJob, combineJobAssessment } from '../resume/analyzeResume.js';
 
 (() => {
@@ -59,9 +59,7 @@ import { matchResumeToJob, combineJobAssessment } from '../resume/analyzeResume.
       return main ? [{ card: main, id: detailId }] : [];
     }
     const found = new Map();
-    const selector = integration.id === 'greenhouse' ? 'a[href*="/jobs/"]'
-      : integration.id === 'workable' ? 'a[href*="/j/"], a[href*="/jobs/"]'
-      : 'a[href]';
+    const selector = 'a[href*="/jobs/"]';
     document.querySelectorAll(selector).forEach((anchor) => {
       const id = getJobId(anchor);
       if (!id || !jobsById.has(id)) return;
@@ -72,17 +70,6 @@ import { matchResumeToJob, combineJobAssessment } from '../resume/analyzeResume.
   }
 
   function listingFrom(job) {
-    if (integration.id !== 'greenhouse') {
-      return {
-        title: job.title || 'Job listing',
-        company: job.company || document.title.replace(/\s*[-|].*$/, '').trim() || 'Company not identified',
-        location: job.location || '',
-        description: htmlToText(job.description || ''),
-        url: job.url || location.href,
-        postedAt: job.postedAt || null,
-        source: `${integration.id[0].toUpperCase()}${integration.id.slice(1)} public job board`
-      };
-    }
     const locationName = job.location?.name || (Array.isArray(job.offices) ? job.offices.map((office) => office.name).filter(Boolean).join(', ') : '');
     const description = htmlToText(job.content || '');
     const metadata = [job.departments?.map((item) => item.name).join(', '), job.offices?.map((item) => item.name).join(', ')].filter(Boolean).join(' | ');
@@ -347,7 +334,7 @@ async function publishScanSummary(counts) {
     title: document.title,
     ...counts,
     updatedAt: new Date().toISOString(),
-    provider: integration.id[0].toUpperCase() + integration.id.slice(1)
+    provider: 'Greenhouse'
   };
   await storage.setScanSummary(location.origin, lastSummary).catch(() => {});
   chrome.runtime.sendMessage({ type: 'VEYRO_SCAN_SUMMARY', summary: lastSummary }).catch(() => {});
@@ -503,11 +490,9 @@ async function scanSearchPage() {
 
   async function loadBoard() {
     if (!boardToken) return;
-    const response = await chrome.runtime.sendMessage({ type: 'VEYRO_ATS_JOBS', provider: integration.id, board: boardToken });
-    if (!response?.ok) throw new Error(response?.error || `${integration.id} job data unavailable.`);
-    const jobs = integration.id === 'greenhouse'
-      ? (response.data?.jobs || [])
-      : normalizeATSJobs(integration.id, response.data, boardToken, location.hostname);
+    const response = await chrome.runtime.sendMessage({ type: 'VEYRO_ATS_JOBS', provider: 'greenhouse', board: boardToken });
+    if (!response?.ok) throw new Error(response?.error || 'Greenhouse job data unavailable.');
+    const jobs = response.data?.jobs || [];
     jobsById = new Map();
     for (const job of jobs) {
       jobsById.set(String(job.id), job);

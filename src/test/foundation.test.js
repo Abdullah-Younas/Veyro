@@ -15,7 +15,7 @@ describe('extension foundation', () => {
   it('declares the permissions required by the extension', () => {
     expect(manifest.permissions).toContain('storage');
     expect(manifest.permissions).toEqual(['storage', 'activeTab']);
-    expect(manifest.host_permissions).toEqual(['https://boards-api.greenhouse.io/*', 'https://api.lever.co/*', 'https://api.eu.lever.co/*', 'https://api.ashbyhq.com/*', 'https://www.workable.com/*']);
+    expect(manifest.host_permissions).toEqual(['https://boards-api.greenhouse.io/*']);
   });
 
   it('runs automatically on supported ATS job boards', () => {
@@ -24,12 +24,7 @@ describe('extension foundation', () => {
       'https://boards.greenhouse.io/*',
       'https://job-boards.greenhouse.io/*',
       'https://job-boards.eu.greenhouse.io/*',
-      'https://my.greenhouse.io/*',
-      'https://jobs.lever.co/*',
-      'https://jobs.eu.lever.co/*',
-      'https://jobs.ashbyhq.com/*',
-      'https://apply.workable.com/*',
-      'https://*.workable.com/*'
+      'https://my.greenhouse.io/*'
     ]);
   });
 

@@ -3,7 +3,7 @@
   "name": "Veyro",
   "short_name": "Veyro",
   "version": "1.2.0",
-  "description": "Screen job eligibility and resume relevance locally across supported job boards.",
+  "description": "Screen Greenhouse job eligibility and resume relevance locally.",
   "action": {
     "default_title": "Veyro",
     "default_popup": "src/popup.html"
@@ -19,11 +19,7 @@
   },
   "options_page": "src/options.html",
   "host_permissions": [
-    "https://boards-api.greenhouse.io/*",
-    "https://api.lever.co/*",
-    "https://api.eu.lever.co/*",
-    "https://api.ashbyhq.com/*",
-    "https://www.workable.com/*"
+    "https://boards-api.greenhouse.io/*"
   ],
   "content_scripts": [
     {
@@ -34,12 +30,7 @@
         "https://boards.greenhouse.io/*",
         "https://job-boards.greenhouse.io/*",
         "https://job-boards.eu.greenhouse.io/*",
-        "https://my.greenhouse.io/*",
-        "https://jobs.lever.co/*",
-        "https://jobs.eu.lever.co/*",
-        "https://jobs.ashbyhq.com/*",
-        "https://apply.workable.com/*",
-        "https://*.workable.com/*"
+        "https://my.greenhouse.io/*"
       ],
       "run_at": "document_idle"
     }

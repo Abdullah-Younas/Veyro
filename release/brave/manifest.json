@@ -3,7 +3,7 @@
   "name": "Veyro",
   "short_name": "Veyro",
   "version": "1.2.0",
-  "description": "Screen job eligibility and resume relevance locally across supported job boards.",
+  "description": "Screen Greenhouse job eligibility and resume relevance locally.",
   "action": {
     "default_title": "Veyro",
     "default_popup": "src/popup.html"
@@ -18,27 +18,18 @@
   },
   "options_page": "src/options.html",
   "host_permissions": [
-    "https://boards-api.greenhouse.io/*",
-    "https://api.lever.co/*",
-    "https://api.eu.lever.co/*",
-    "https://api.ashbyhq.com/*",
-    "https://www.workable.com/*"
+    "https://boards-api.greenhouse.io/*"
   ],
   "content_scripts": [
     {
       "js": [
-        "assets/index.js-loader-CebYstlr.js"
+        "assets/index.js-loader-4sKLuWUG.js"
       ],
       "matches": [
         "https://boards.greenhouse.io/*",
         "https://job-boards.greenhouse.io/*",
         "https://job-boards.eu.greenhouse.io/*",
-        "https://my.greenhouse.io/*",
-        "https://jobs.lever.co/*",
-        "https://jobs.eu.lever.co/*",
-        "https://jobs.ashbyhq.com/*",
-        "https://apply.workable.com/*",
-        "https://*.workable.com/*"
+        "https://my.greenhouse.io/*"
       ],
       "run_at": "document_idle"
     }
@@ -46,21 +37,16 @@
   "web_accessible_resources": [
     {
       "matches": [
-        "https://*.workable.com/*",
-        "https://apply.workable.com/*",
         "https://boards.greenhouse.io/*",
         "https://job-boards.eu.greenhouse.io/*",
         "https://job-boards.greenhouse.io/*",
-        "https://jobs.ashbyhq.com/*",
-        "https://jobs.eu.lever.co/*",
-        "https://jobs.lever.co/*",
         "https://my.greenhouse.io/*"
       ],
       "resources": [
         "assets/analyzeResume-DsTxEjea.js",
         "assets/analyzeResume-DsTxEjea.js.map",
-        "assets/src-content-index.js-Dcd2Idjh.js",
-        "assets/src-content-index.js-Dcd2Idjh.js.map"
+        "assets/src-content-index.js-DA4QzkAl.js",
+        "assets/src-content-index.js-DA4QzkAl.js.map"
       ],
       "use_dynamic_url": false
     }

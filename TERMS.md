@@ -6,7 +6,7 @@ By installing or using Veyro, you agree to these terms. If you do not agree, do 
 
 ## 1. What Veyro provides
 
-Veyro is an independent browser extension that compares publicly available job-listing information from supported Greenhouse, Lever, Ashby and Workable career boards with preferences and information entered by the user. It provides informational screening labels and explanations. It is not a recruitment agency, employer, immigration service, legal service or employment adviser.
+Veyro is an independent browser extension that compares publicly available job-listing information from supported Greenhouse career boards with preferences and information entered by the user. It provides informational screening labels and explanations. It is not a recruitment agency, employer, immigration service, legal service or employment adviser.
 
 ## 2. No guarantee or professional advice
 
@@ -28,9 +28,9 @@ You are responsible for ensuring that your use of Veyro complies with applicable
 
 ## 4. Third-party services
 
-Veyro retrieves public job information from Greenhouse, Lever, Ashby and Workable. Their pages and APIs are operated by third parties and may change, become unavailable or impose their own terms. Veyro does not control those services and is not responsible for their content, availability or policies.
+Veyro retrieves public job information from Greenhouse. Their pages and APIs are operated by third parties and may change, become unavailable or impose their own terms. Veyro does not control those services and is not responsible for their content, availability or policies.
 
-Veyro is not affiliated with or endorsed by Greenhouse Software, Inc., Lever, Ashby, Workable, Google, Brave Software, Mozilla or any listed employer.
+Veyro is not affiliated with or endorsed by Greenhouse Software, Inc., Google, Brave Software, Mozilla or any listed employer.
 
 ## 5. Privacy
 

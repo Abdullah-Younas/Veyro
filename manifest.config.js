@@ -12,23 +12,14 @@ export default defineManifest({
   options_page: 'src/options.html',
   permissions: ['storage', 'activeTab'],
   host_permissions: [
-    'https://boards-api.greenhouse.io/*',
-    'https://api.lever.co/*',
-    'https://api.eu.lever.co/*',
-    'https://api.ashbyhq.com/*',
-    'https://www.workable.com/*'
+    'https://boards-api.greenhouse.io/*'
   ],
   content_scripts: [{
     matches: [
       'https://boards.greenhouse.io/*',
       'https://job-boards.greenhouse.io/*',
       'https://job-boards.eu.greenhouse.io/*',
-      'https://my.greenhouse.io/*',
-      'https://jobs.lever.co/*',
-      'https://jobs.eu.lever.co/*',
-      'https://jobs.ashbyhq.com/*',
-      'https://apply.workable.com/*',
-      'https://*.workable.com/*'
+      'https://my.greenhouse.io/*'
     ],
     js: ['src/content/index.js'],
     run_at: 'document_idle'

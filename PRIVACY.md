@@ -2,7 +2,7 @@
 
 **Effective date: 17 December 2026**
 
-Veyro is a browser extension designed to evaluate publicly available job listings from supported ATS providers against a candidate profile stored in the user's browser. This policy describes the data handled by the Veyro 1.2.0 extension.
+Veyro is a browser extension designed to evaluate publicly available job listings from Greenhouse job-board services against a candidate profile stored in the user's browser. This policy describes the data handled by the Veyro 1.2.0 extension.
 
 ## 1. Data stored by Veyro
 
@@ -18,15 +18,15 @@ The original PDF, DOCX or TXT file is processed locally in memory and is not ret
 
 ## 2. Data transmitted by Veyro
 
-Veyro requests publicly available job-board data from the provider used by the employer. Current integrations retrieve published listings from Greenhouse (`boards-api.greenhouse.io`), Lever (`api.lever.co` or `api.eu.lever.co`), Ashby (`api.ashbyhq.com`) and Workable (`www.workable.com`). Requests retrieve employer-board listings and, where the provider exposes them, job descriptions so the extension can evaluate them.
+Veyro requests publicly available job-board data from Greenhouse. The current integration retrieves published listings from Greenhouse (`boards-api.greenhouse.io`). Requests retrieve employer-board listings and, where the provider exposes them, job descriptions so the extension can evaluate them.
 
-Veyro does not intentionally include your candidate profile, scan history, blacklist or other personal profile data in these ATS requests. The request is for public job information, not for uploading your profile.
+Veyro does not intentionally include your candidate profile, scan history, blacklist or other personal profile data in these requests. The request is for public job information, not for uploading your profile.
 
-The relevant ATS provider and network providers involved in delivering its API may receive ordinary connection information, such as an IP address and request metadata, under their own policies. Review the relevant provider's privacy documentation for details of its processing.
+Greenhouse and network providers involved in delivering its API may receive ordinary connection information, such as an IP address and request metadata, under their own policies. Review the relevant provider's privacy documentation for details of its processing.
 
 ## 3. Analytics, advertising and sale of data
 
-The Veyro 1.2.0 source does not include Veyro-operated analytics, advertising, tracking pixels or third-party analytics SDKs. Veyro does not sell personal information. There is no Veyro account or profile-sync service in this release.
+The Veyro source does not include Veyro-operated analytics, advertising, tracking pixels or third-party analytics SDKs. Veyro does not sell personal information. There is no Veyro account or profile-sync service in this release.
 
 ## 4. Data retention and deletion
 
@@ -36,7 +36,7 @@ Use the extension's data-clearing controls to remove the parsed resume profile a
 
 ## 5. Permissions and website access
 
-Veyro requests browser storage and active-tab permissions, and host access to the public job-board endpoints for Greenhouse, Lever, Ashby and Workable. Its content script is limited to the supported career-page domains declared in the installed browser build's manifest. Veyro does not request general access to all websites.
+Veyro requests browser storage and active-tab permissions, and host access to the public Greenhouse job-board endpoint. Its content script is limited to the supported career-page domains declared in the installed browser build's manifest. Veyro does not request general access to all websites.
 
 ## 6. Children
 

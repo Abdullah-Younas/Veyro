@@ -12,4 +12,4 @@ Security fixes are intended for the latest published Veyro release. Older releas
 
 ## Scope
 
-Please report issues involving unintended disclosure of locally stored profile data, unsafe extension permissions, script injection, unexpected network transmission, unsafe handling of public ATS responses, or vulnerabilities in the extension's own code. Veyro currently communicates with public Greenhouse, Lever, Ashby and Workable job-board endpoints; it does not require ATS credentials.
+Please report issues involving unintended disclosure of locally stored profile data, unsafe extension permissions, script injection, unexpected network transmission, unsafe handling of public ATS responses, or vulnerabilities in the extension's own code. Veyro currently communicates with the public Greenhouse job-board endpoint; it does not require ATS credentials.

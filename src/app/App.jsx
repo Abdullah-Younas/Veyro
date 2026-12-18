@@ -18,14 +18,14 @@ function SectionTitle({ eyebrow, title, detail, action }) { return <div classNam
 
 function Dashboard({ tab, summary, profile, profileConfigured, onProfile }) {
   const host = tab?.url ? (() => { try { return new URL(tab.url).hostname; } catch { return ''; } })() : '';
-  const provider = /(^|\.)greenhouse\.io$/i.test(host) ? 'Greenhouse' : /(^|\.)lever\.co$/i.test(host) ? 'Lever' : /(^|\.)ashbyhq\.com$/i.test(host) ? 'Ashby' : /(^|\.)workable\.com$/i.test(host) ? 'Workable' : null;
+  const provider = /(^|\.)greenhouse\.io$/i.test(host) ? 'Greenhouse' : null;
   const counts = summary || { scanned: 0, eligible: 0, restricted: 0, uncertain: 0 };
   return <div className="screen-stack">
     <div className="welcome-block"><div className="welcome-top"><span className="eyebrow">AUTOMATIC JOB INTELLIGENCE</span><span className="privacy-chip"><span /> ON-DEVICE</span></div><h1>Know before<br/>you <em>apply.</em></h1><p>Veyro automatically checks supported job-board listings against your candidate profile and optional resume. No job copying, pasting, or per-site activation.</p></div>
     <section className="panel scan-panel">
-      <div className="panel-heading"><div><p className="eyebrow">ATS INTEGRATIONS</p><h3>{provider ? `${provider} · ${host}` : 'Ready for supported job boards'}</h3></div><span className={`scan-state ${provider ? 'scan-on' : ''}`}><i />{provider ? 'SUPPORTED SITE' : 'AUTOMATIC'}</span></div>
-      <p className="scan-description">{provider ? `Veyro detects this ${provider} board automatically and checks its published job listings in the background.` : 'Open a supported Greenhouse, Lever, Ashby or Workable career page. Veyro detects it automatically.'}</p>
-      <div className="trust-row"><span>✓</span><p>One-time profile setup. No account, signup, backend, or manual scan button. Your profile and results stay in Chrome storage.</p></div>
+      <div className="panel-heading"><div><p className="eyebrow">ATS INTEGRATION</p><h3>{provider ? `${provider} · ${host}` : 'Ready for Greenhouse'}</h3></div><span className={`scan-state ${provider ? 'scan-on' : ''}`}><i />{provider ? 'GREENHOUSE SITE' : 'AUTOMATIC'}</span></div>
+      <p className="scan-description">{provider ? `Veyro detects this ${provider} board automatically and checks its published job listings in the background.` : 'Open a Greenhouse career page. Veyro detects it automatically.'}</p>
+      <div className="trust-row"><span>✓</span><p>One-time profile setup. No account, signup, backend, or manual scan button. Your profile and results stay in browser storage.</p></div>
       {!profileConfigured && <button className="button-primary button-full" onClick={onProfile}>Complete one-time setup</button>}
     </section>
     <div className="profile-strip"><div className="profile-avatar">{COUNTRIES.find((country) => country.name === profile.countryOfResidence)?.code || '—'}</div><div className="profile-strip-copy"><strong>{profile.countryOfResidence || 'Country not set'}</strong><span>{profile.timezone || 'Timezone not set'} · {profile.requiresVisaSponsorship ? 'Sponsorship needed' : 'No sponsorship requirement'}</span></div><button className="text-button" onClick={onProfile}>Edit profile</button></div>
@@ -220,6 +220,6 @@ export default function App({ optionsPage = false }) {
     <header className="app-header"><button className="brand-lockup" onClick={() => setScreen(optionsPage ? 'profile' : 'dashboard')} aria-label="Veyro home"><span className="brand-mark">V</span><span><strong>Veyro</strong><small>JOB INTELLIGENCE</small></span></button><div className="header-right"><span className="local-indicator"><i /> LOCAL ONLY</span>{!optionsPage && <button className="header-menu" onClick={() => setScreen('profile')} aria-label="Open profile settings">⚙</button>}</div></header>
     {!optionsPage && <nav className="main-nav" aria-label="Main navigation">{[{id:'dashboard',label:'Scan',icon:'⌕'},{id:'history',label:'History',icon:'↺'},{id:'companies',label:'Companies',icon:'◈'},{id:'profile',label:'Profile',icon:'◎'}].map((item) => <button key={item.id} className={cx('nav-item', screen === item.id && 'nav-active')} onClick={() => setScreen(item.id)}><span>{item.icon}</span>{item.label}{item.id === 'history' && history.length > 0 && <i>{history.length}</i>}</button>)}</nav>}
     <div className="app-content">{content}</div>
-    <footer className="app-footer"><span>VEYRO <b>·</b> PRIVATE BY DESIGN</span><span>1.2.0 · MULTI-ATS + RESUME MATCHING</span></footer>
+    <footer className="app-footer"><span>VEYRO <b>·</b> PRIVATE BY DESIGN</span><span>1.2.0 · GREENHOUSE + RESUME MATCHING</span></footer>
   </main>;
 }

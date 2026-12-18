@@ -4,12 +4,9 @@ The analysis engine accepts a normalized job listing and the user's locally stor
 
 ## Supported ATS adapters
 
-Provider-specific network and URL handling lives in `src/integrations/ats.js` and `src/background.js`. The adapters normalize public job-board records into the same listing shape before they reach the engine:
+Greenhouse network and URL handling lives in `src/integrations/ats.js` and `src/background.js`. Public Greenhouse job-board records are passed to the engine in a normalized listing shape:
 
 - Greenhouse: public Job Board API.
-- Lever: public Postings API (`/v0/postings/{site}?mode=json`).
-- Ashby: public Job Postings API (`/posting-api/job-board/{board}`).
-- Workable: public account jobs endpoint (`/api/accounts/{subdomain}?details=true`).
 
 The engine itself should remain provider-agnostic. Add new ATS support by implementing detection, retrieval and normalization in the integration layer, not by duplicating eligibility rules.
 
@@ -23,4 +20,4 @@ These are informational signals, not legal, immigration, employment or hiring de
 
 ## Tests
 
-Run `npm test` from the repository root. Adapter tests cover provider detection and normalized listing fields; engine tests cover classification rules and evidence.
+Run `npm test` from the repository root. Integration tests cover Greenhouse board detection; engine tests cover classification rules and evidence.

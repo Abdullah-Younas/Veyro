@@ -1,14 +1,4 @@
-# Veyro 1.2.0 - Local resume matching
-
-## Browser packages and installation
-
-Three browser-specific ZIP packages are provided:
-
-- **Chrome (`veyro-chrome.zip`, recommended):** Load the extracted folder from `chrome://extensions` with Developer mode enabled. The unpacked extension remains installed after Chrome restarts, provided the folder stays in place.
-- **Brave (`veyro-brave.zip`):** Load the extracted folder from `brave://extensions` with Developer mode enabled. The unpacked extension remains installed after Brave restarts, provided the folder stays in place.
-- **Firefox (`veyro-firefox.zip`):** Load `manifest.json` through `about:debugging#/runtime/this-firefox` using **Load Temporary Add-on**. Firefox removes temporary add-ons on restart, so it must be loaded again. Persistent Firefox distribution requires a Mozilla-signed package; this release does not include one.
-
-Chrome is the recommended browser for the simplest persistent installation. These packages are manually installed builds and do not update automatically through a browser store.
+# Veyro 1.2.0 - Greenhouse-only focus
 
 ## Added
 - Optional PDF, DOCX and plain-text resume import from profile settings.
@@ -36,7 +26,13 @@ Chrome is the recommended browser for the simplest persistent installation. Thes
 - Matching is deterministic and based on recognized terms and nearby wording. It is not an AI assessment of a person's full ability and should be reviewed using WHY?.
 
 ## Verification status
-- Full automated test suite: 89 tests passed.
-- Production browser build completed successfully for Chrome, Brave and Firefox.
-- `npm audit` reported zero vulnerabilities after the dependency updates.
-- The resume upload flow uses the persistent Options page rather than the transient browser popup. Verify the native file picker and successful resume save manually in each target browser before publishing.
+- Resume extraction and assessment smoke tests passed in the development environment.
+- Full Vitest suite and production browser builds could not be run in this environment because npm dependency installation could not complete. Run `npm ci`, `npm test` and `npm run build` locally before publishing this release.
+
+
+## Greenhouse-only scope
+- Greenhouse is the sole supported ATS integration.
+- Removed the other ATS adapters, API endpoints, permissions and career-page matches.
+- Reduced requested host access to `boards-api.greenhouse.io` and the supported Greenhouse career-page domains.
+- Chrome is the recommended browser. Brave and Firefox builds remain available.
+- Firefox developer installation remains temporary and must be reloaded after restarting Firefox; persistent distribution requires a signed release.
