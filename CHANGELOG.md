@@ -31,3 +31,5 @@
 - Combined eligibility and resume relevance into one card status while retaining separate internal assessments and WHY? explanations.
 - Missing preferred skills no longer lower the match assessment; weak resume evidence leads to Uncertain rather than automatic rejection.
 - Kept confirmed eligibility blockers authoritative over resume relevance.
+- Moved resume file selection to the persistent Options page so the browser popup does not close during native file selection.
+- Published separate Chrome, Brave and Firefox release packages. Chrome is the recommended installation; Brave supports the same persistent unpacked workflow, while Firefox's temporary add-on must be reloaded after a browser restart.

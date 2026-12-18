@@ -6,15 +6,23 @@ Veyro checks supported employer career pages in the background, evaluates job re
 
 ## Download Veyro
 
-Choose the ZIP for your browser from the [latest GitHub Release](../../releases/latest). Each browser ZIP contains only the built extension files for that browser.
+**Chrome is the recommended browser.** Its unpacked-extension installation remains in the browser after you close and reopen it, so you do not have to load Veyro again every time Chrome restarts. Brave offers the same persistent unpacked-install workflow.
 
-| Browser | Release asset | Install |
+Download the ZIP for your browser from the [latest GitHub Release](../../releases/latest). Each ZIP contains the built extension files for that browser.
+
+| Browser | Release asset | Installation |
 | --- | --- | --- |
-| Chrome | `veyro-chrome.zip` | Extract it, open `chrome://extensions`, enable **Developer mode**, select **Load unpacked**, and choose the extracted folder. |
-| Brave | `veyro-brave.zip` | Extract it, open `brave://extensions`, enable **Developer mode**, select **Load unpacked**, and choose the extracted folder. |
-| Firefox | `veyro-firefox.zip` | Extract it, open `about:debugging#/runtime/this-firefox`, select **Load Temporary Add-on**, and choose `manifest.json`. Temporary add-ons are removed when Firefox restarts. Regular installation requires a signed release distributed through an accepted Firefox channel. |
+| **Chrome (recommended)** | `veyro-chrome.zip` | Extract the ZIP to a folder you will keep. Open `chrome://extensions`, enable **Developer mode**, select **Load unpacked**, and choose the extracted folder containing `manifest.json`. Veyro stays installed after browser restarts as long as you keep that folder in place. |
+| **Brave** | `veyro-brave.zip` | Extract the ZIP to a folder you will keep. Open `brave://extensions`, enable **Developer mode**, select **Load unpacked**, and choose the extracted folder containing `manifest.json`. Veyro stays installed after browser restarts as long as you keep that folder in place. |
+| **Firefox (temporary installation)** | `veyro-firefox.zip` | Extract the ZIP, open `about:debugging#/runtime/this-firefox`, select **Load Temporary Add-on**, and choose the `manifest.json` inside the extracted folder. Firefox removes temporary add-ons when it restarts, so you must load Veyro again after each restart. |
 
-The latest release must include these exact assets: `veyro-chrome.zip`, `veyro-brave.zip`, and `veyro-firefox.zip`. The repository source archive is not an installable extension package.
+### Which browser should I use?
+
+Choose **Chrome** for the recommended experience. Choose **Brave** if it is your preferred Chromium-based browser. Choose **Firefox** for testing or temporary use. The Firefox ZIP in this release is not a permanently installed Firefox add-on; persistent Firefox distribution requires a Mozilla-signed package.
+
+Keep the extracted Chrome or Brave folder where it is. Moving or deleting it can prevent the browser from loading the extension. These are manually installed builds, not automatic store installations; update Veyro by downloading and loading a newer release.
+
+Every release should provide all three browser assets: `veyro-chrome.zip`, `veyro-brave.zip`, and `veyro-firefox.zip`. The repository source archive is not an installable extension package.
 
 ## What Veyro does
 
@@ -43,11 +51,11 @@ LinkedIn, Indeed, SmartRecruiters, Recruitee and Workday are not integrated in t
 
 ## Browser support
 
-- **Chrome:** Chromium Manifest V3 build using a service worker.
-- **Brave:** Chromium-compatible Manifest V3 build.
-- **Firefox:** Separate build using Firefox's supported background-script configuration and a bundled classic content script.
+Chrome is the primary recommended browser for Veyro. Chrome and Brave both use the Chromium Manifest V3 build and support a persistent **Load unpacked** installation. Once loaded, Veyro remains installed across browser restarts, provided its extracted folder is not moved or deleted.
 
-Safari is not supported. Browser behavior can vary by version; consult release notes for the tested versions and known limitations.
+Firefox has a separate build using Firefox's background-script configuration and a bundled classic content script. The supplied ZIP is loaded through **Load Temporary Add-on**, which Firefox removes when the browser restarts. A persistent Firefox installation requires a Mozilla-signed package and an appropriate distribution channel; this repository release does not provide a signed Firefox add-on.
+
+Safari is not supported. Browser behavior can vary by version; consult release notes for known limitations.
 
 ## Privacy at a glance
 

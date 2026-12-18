@@ -51,7 +51,7 @@ function CompaniesScreen({ companies, onAdd, onRemove }) {
   </div>;
 }
 
-function ProfileScreen({ profile, resumeProfile, onSaveResume, onRemoveResume, onSave, onExport, onClearData }) {
+function ProfileScreen({ profile, resumeProfile, onSaveResume, onRemoveResume, onSave, onExport, onClearData, optionsPage, onOpenOptions }) {
   const [draft, setDraft] = useState(profile);
   const [countryQuery, setCountryQuery] = useState('');
   const [resumeBusy, setResumeBusy] = useState(false);
@@ -78,7 +78,46 @@ function ProfileScreen({ profile, resumeProfile, onSaveResume, onRemoveResume, o
     <section className="panel resume-panel"><div className="panel-heading"><div><p className="eyebrow">04 / RESUME MATCHING</p><h3>Your resume</h3></div><span className="privacy-chip"><span /> ON-DEVICE</span></div>
       <p className="field-hint data-description">Veyro extracts skills and project evidence locally, then compares them with each job description. Your original file is not stored or uploaded.</p>
       {resumeProfile ? <div className="resume-summary"><strong>{resumeProfile.fileName || 'Resume profile'}</strong><span>{resumeProfile.skills?.length || 0} recognizable skills · {resumeProfile.projects?.length || 0} project signals</span><div className="resume-skills">{(resumeProfile.skills || []).slice(0, 12).map((skill) => <span key={skill.name}>{skill.name}</span>)}</div><button className="button-danger-outline" type="button" onClick={onRemoveResume}>Remove resume</button></div> : <p className="empty-copy">No resume added. Job cards will use eligibility checks only.</p>}
-      <label className="button-secondary resume-upload">{resumeBusy ? 'Reading resume…' : resumeProfile ? 'Replace resume' : 'Upload resume'}<input type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" disabled={resumeBusy} onChange={async (event) => { const file = event.target.files?.[0]; if (!file) return; setResumeBusy(true); setResumeError(''); setResumeMessage(''); try { const text = await extractResumeText(file); const parsed = analyzeResumeText(text); parsed.fileName = file.name; await onSaveResume(parsed); setResumeMessage(`Resume analyzed: ${parsed.skills.length} skills detected.`); } catch (error) { setResumeError(error?.message || 'Could not read this resume.'); } finally { setResumeBusy(false); event.target.value = ''; } }} /></label>
+      {optionsPage ? (
+        <label className="button-secondary resume-upload">
+          {resumeBusy ? 'Reading resume…' : resumeProfile ? 'Replace resume' : 'Upload resume'}
+          <input
+            type="file"
+            accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+            disabled={resumeBusy}
+            onChange={async (event) => {
+              const file = event.target.files?.[0];
+              if (!file) return;
+
+              setResumeBusy(true);
+              setResumeError('');
+              setResumeMessage('');
+
+              try {
+                const text = await extractResumeText(file);
+                const parsed = analyzeResumeText(text);
+                parsed.fileName = file.name;
+                await onSaveResume(parsed);
+                setResumeMessage(`Resume analyzed: ${parsed.skills.length} skills detected.`);
+              } catch (error) {
+                setResumeError(error?.message || 'Could not read this resume.');
+              } finally {
+                setResumeBusy(false);
+                event.target.value = '';
+              }
+            }}
+          />
+        </label>
+      ) : (
+        <button
+          className="button-secondary"
+          type="button"
+          onClick={onOpenOptions}
+        >
+          {resumeProfile ? 'Manage resume in settings' : 'Open settings to upload resume'}
+          <span> ↗</span>
+        </button>
+      )}
       {resumeError && <p className="form-error" role="alert">{resumeError}</p>}{resumeMessage && <p className="field-hint" role="status">{resumeMessage}</p>}
       <p className="field-hint">PDF, DOCX or TXT · 8 MB maximum. Scanned image-only PDFs are not supported yet.</p>
     </section>
@@ -162,8 +201,20 @@ export default function App({ optionsPage = false }) {
 
   const content = screen === 'history' ? <HistoryScreen history={history} onClear={clearHistory} />
     : screen === 'companies' ? <CompaniesScreen companies={companies} onAdd={addCompany} onRemove={removeCompany} />
-      : screen === 'profile' ? <ProfileScreen profile={profile} resumeProfile={resumeProfile} onSaveResume={saveResume} onRemoveResume={removeResume} onSave={saveProfile} onExport={exportData} onClearData={clearPersonalData} />
-        : <Dashboard tab={tab} summary={summary} profile={profile} profileConfigured={profileConfigured} onProfile={() => setScreen('profile')} />;
+      : screen === 'profile' ? (
+      <ProfileScreen
+        profile={profile}
+        resumeProfile={resumeProfile}
+        onSaveResume={saveResume}
+        onRemoveResume={removeResume}
+        onSave={saveProfile}
+        onExport={exportData}
+        onClearData={clearPersonalData}
+        optionsPage={optionsPage}
+        onOpenOptions={() => chrome.runtime.openOptionsPage()}
+      />
+    )  
+      : <Dashboard tab={tab} summary={summary} profile={profile} profileConfigured={profileConfigured} onProfile={() => setScreen('profile')} />;
 
   return <main className={cx('veyro-shell', optionsPage && 'options-shell')}>
     <header className="app-header"><button className="brand-lockup" onClick={() => setScreen(optionsPage ? 'profile' : 'dashboard')} aria-label="Veyro home"><span className="brand-mark">V</span><span><strong>Veyro</strong><small>JOB INTELLIGENCE</small></span></button><div className="header-right"><span className="local-indicator"><i /> LOCAL ONLY</span>{!optionsPage && <button className="header-menu" onClick={() => setScreen('profile')} aria-label="Open profile settings">⚙</button>}</div></header>
